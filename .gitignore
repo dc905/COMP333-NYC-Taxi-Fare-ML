@@ -1,0 +1,10 @@
+# Data files too large for GitHub
+*.parquet
+
+# Python and Jupyter
+__pycache__/
+.ipynb_checkpoints/
+
+# System and secrets
+.DS_Store
+.env
