@@ -4,16 +4,16 @@ COMP 333 final project, Concordia University (Fall 2026).
 
 ## Team
 
-| Name | Stage |
+| Name | ID |
 | --- | --- |
-| TODO | TODO |
+| Adam Sleiman | 40303726 |
 | TODO | TODO |
 | TODO | TODO |
 | TODO | TODO |
 | TODO | TODO |
 | TODO | TODO |
 
-Presenters: TODO, TODO
+Presenters: Adam Sleiman, TODO
 
 ## Project
 
