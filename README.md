@@ -30,7 +30,7 @@ COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
 
 ## Key Verified Results (`results/metrics.json`)
 
-- **Data Integration & ETL:** `4,181,444` raw TLC trips → `4,181,420` November 2025 trips (4 verified many-to-one left joins, 0 row duplication) → `3,641,056` valid trips (`12.92%` impossible records removed) loaded to Parquet + SQLite star schema (`etl/run_etl.py`, 29.2s).
+- **Data Integration & ETL:** `4,181,444` raw TLC trips → `4,181,420` November 2025 trips (4 verified many-to-one left joins, 0 row duplication) → `3,641,056` valid trips (`12.92%` impossible records removed) loaded to Parquet + SQLite star schema (`etl/run_etl.py`, 35.2s).
 - **Leakage-Free Splits:** Split **first** (`72% train_sub` = 2,621,551 / `8% val` = 291,030 / `20% test` = 728,475 valid trips) before fitting any imputer, scaler, or one-hot encoder. All 13 blocked column names (10 post-trip bill/payment columns plus `fare_amount`, `log_fare`, and lowercase `airport_fee`) are programmatically excluded (`assert_no_leakage`). Per Phase 1 Section A, `trip_distance`, `duration_min`, and `RatecodeID` are recorded trip attributes (post-trip meter-reconstruction scope).
 - **Feature Selection:** LightGBM split gain + 50k validation permutation importance + top-k sweep reduced **60 → 30 features** with `+0.009%` validation RMSE change. `passenger_count_missing` ranked #1 in validation permutation importance.
 - **Winning Model (selected strictly on Validation RMSE):** **Random Forest (60 trees, depth 22, `max_samples=0.50`)**
@@ -52,6 +52,17 @@ COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
 | Hourly weather, Central Park (720 hrs) | [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) | `data/weather_hourly.csv` |
 | U.S. federal holidays 2025 (11 dates) | [U.S. OPM](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) | `data/federal_holidays.csv` |
 
+## Systems & Tools
+
+| Layer | Systems & Tools Used | Purpose |
+| --- | --- | --- |
+| Data Science Platform | **Google Colab** & Jupyter Notebook | Reproducible cloud & local execution (`COMP_333_-_NYC_Taxi_Modeling.ipynb`) |
+| Storage Systems | **Parquet (`pyarrow`)**, **SQLite** star schema (`nyc_taxi_etl.db`), CSV | Columnar trip storage + 9-table relational analytical warehouse |
+| Preparation & ETL | **pandas**, **NumPy**, **scikit-learn** (`MinMaxScaler`, `StandardScaler`), `etl/run_etl.py` | Leakage-free integration, cleaning, scaling, one-hot & cyclical encoding |
+| Modeling & AutoML | **scikit-learn** (Random Forest, Ridge, HistGB), **LightGBM**, **XGBoost**, **FLAML** | 9-model benchmark selected strictly on validation RMSE |
+| Visualization & Demo App | **Matplotlib**, **Streamlit** (`app/app.py`) | 7 publication figures + interactive EDA/SQL dashboard & live fare predictor |
+| LLM Engineering Partners | **Claude (`Sonnet-5.5 / Opus-5.5`)** & **GPT (`GPT-6 chat / 6.2-sol`)** | Per-stage partner prompts, cross-critique, direct prediction & awareness tests |
+
 ## Repository Structure
 
 ```text
@@ -72,6 +83,7 @@ scripts/
   generate_figures.py                    Generates 7 publication-grade PNG charts in results/figures/
   score_llm_results.py                   Auto-scores verbatim Claude & GPT CSVs for Direct Prediction & Awareness
   verify_pipeline.py                     Automated reproducibility, leakage, ETL, notebook & hygiene audit suite
+  finalize_after_team_push.py            One-command post-team runner (checks 23 files, scores CSVs, syncs slides, verifies)
   build_notebook.py                      Programmatically builds COMP_333_-_NYC_Taxi_Modeling.ipynb
   update_official_slides.py              Auto-syncs slides.pptx from metrics.json (0 notes) & exports slides.pdf
 app/
@@ -122,9 +134,8 @@ results/
    ```bash
    python scripts/verify_pipeline.py
    ```
-7. **Score verbatim Claude & GPT CSV outputs and auto-sync slides:**
+7. **Score verbatim Claude & GPT CSV outputs, auto-sync slides, and re-verify (one command):**
    ```bash
-   python scripts/score_llm_results.py
-   python scripts/update_official_slides.py
+   python scripts/finalize_after_team_push.py
    ```
 8. **Or run directly in Google Colab:** Click the **Open in Colab** badge at the top of this README and run all cells top to bottom (streams the TLC Parquet directly with low-RAM settings and GPU auto-detection).
