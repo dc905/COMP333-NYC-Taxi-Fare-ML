@@ -140,7 +140,7 @@ with PdfPages(ROOT / "slides.pdf") as pdf:
     # 8 Direct LLM prediction
     fig = slide(pdf, "Trained pipeline vs direct LLM prediction", "The same 30 test trips, fares hidden from the LLM")
     names = {"baseline_model": "Baseline model", "final_pipeline": "Final trained pipeline",
-             "claude_direct": "Claude, direct prediction", "gpt_direct": "GPT, direct prediction"}
+             "claude_direct": "Claude, direct prediction"}
     rows = [[names[k], f"{v['rows_scored']}", "pending" if v["RMSE"] is None else money(v["RMSE"])]
             for k, v in direct.items()]
     table(fig, rows, ["Method", "Trips scored", "RMSE"], [0.06, 0.45, 0.6, 0.3], [0.55, 0.2, 0.25], size=14)
@@ -151,15 +151,19 @@ with PdfPages(ROOT / "slides.pdf") as pdf:
             y=0.36, size=14, width=110)
     pdf.savefig(fig); plt.close(fig)
 
-    # 9 LLMs
-    fig = slide(pdf, "Claude vs GPT", "What each LLM recommended at each stage (see results/comparisons.md)")
-    bullets(fig, ["Feature selection (Claude): a priority ranking of the features. Our gain-based selection on the "
-                  "validation set is the check.",
-                  "Modeling (Claude): LightGBM for 3.64M rows. Partly confirmed: tree ensembles beat linear models by far, "
-                  "but a random forest edged out LightGBM on validation (3.891 vs 3.934).",
-                  "Dataset awareness (Claude): described the schema correctly, but reproduced 0 of 15 hidden "
-                  "values in 5 real rows. It knows the rules, not the data.",
-                  "GPT: TODO (team), fill in from prompts/*/gpt_*.md."], size=14, width=100)
+    # 9 Claude's advice vs our experiments
+    fig = slide(pdf, "Claude's advice vs our experiments",
+                "Claude was the only LLM; experiments and AutoML were the check (see results/comparisons.md)")
+    byname = {r["model"]: r for r in comp}
+    rf_v, lgb_v = byname["Random forest"]["val_RMSE"], byname["LightGBM (early stopping)"]["val_RMSE"]
+    bullets(fig, ["Cleaning and transformation (Claude: keep the incomplete records, remove impossible trips, add "
+                  "duration, log-transform the fare): confirmed, −0.94 and −1.33 RMSE.",
+                  "Feature selection (Claude: a priority ranking): 25 of 44 features kept by gain on validation; "
+                  "same RMSE, simpler model.",
+                  f"Modeling (Claude: LightGBM first): partly confirmed. FLAML AutoML also picked LightGBM, but a "
+                  f"random forest edged it out on validation ({rf_v:.3f} vs {lgb_v:.3f}).",
+                  "Dataset awareness: described the schema correctly, but reproduced 0 of 15 hidden values in "
+                  "5 real rows. It knows the rules, not the data."], size=14, width=100)
     pdf.savefig(fig); plt.close(fig)
 
     # 10 Conclusions
@@ -171,7 +175,7 @@ with PdfPages(ROOT / "slides.pdf") as pdf:
                   "Tree ensembles win by far. A random forest edged out tuned LightGBM and FLAML AutoML; linear models "
                   "cannot capture flat airport fares and slow-traffic minutes.",
                   "Splitting before cleaning and scaling keeps the test set honest.",
-                  "LLMs were useful advisers and know the fare rules, but a trained model is more accurate "
-                  "than asking an LLM to predict directly."], size=15, width=95)
+                  "Claude was a useful adviser and knows the fare rules, but a trained model is more accurate "
+                  "than asking it to predict directly."], size=15, width=95)
     pdf.savefig(fig); plt.close(fig)
 print("slides.pdf written")

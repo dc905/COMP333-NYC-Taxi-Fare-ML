@@ -1,6 +1,6 @@
 # Dataset awareness: Claude, prompt 1 (describe the dataset)
 
-LLM: Claude, in a Claude Code session (TODO (team): add the version you report in the README).
+LLM: Claude, in a Claude Code session.
 
 ## Prompt
 

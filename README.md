@@ -11,9 +11,9 @@ COMP 333 final project, Concordia University (Fall 2026).
 | Mamadou Camara | 40315009 |
 | Adam Sleiman | 40303726 |
 | Brandon Hakong | 40283664 |
-| Yassin Khanji | TODO |
+| Yassin Khanji | 40280971 |
 
-Presenters: Adam Sleiman, TODO
+Presenters: Adam Sleiman
 
 ## Project
 
@@ -23,8 +23,8 @@ Presenters: Adam Sleiman, TODO
 | Prediction task | Regression |
 | Target column | `fare_amount` |
 | Evaluation metric | RMSE (lower is better; a negative delta is an improvement) |
-| LLM 1 | Claude (TODO: version) |
-| LLM 2 | GPT (TODO: version) |
+| LLM | Claude: Sonnet 5.5 in the team's chats (feature selection, modeling); Claude Code for the other stages, direct prediction and dataset awareness |
+| Check on the LLM's advice | Our own experiments and automated model search (LazyPredict, FLAML AutoML), in place of a second LLM |
 | Where it runs | Locally or on [Modal](https://modal.com) (`modal_run.py`) |
 
 ## Results
@@ -40,17 +40,6 @@ All numbers are RMSE in dollars on the same held-out test set (727,721 trips). D
 | + Feature selection (25 of 44 features) | 4.209 |
 | **Final model: random forest** (best of 8 approaches on the validation set, including FLAML AutoML) | **4.056** (−37.4%) |
 | Direct prediction by Claude, 30-trip sample (final model on the same trips: 1.852) | 11.314 |
-
-### Still to do (team)
-
-* GPT: ask the prompts in `prompts/README.md` and save the answers as `prompts/<stage>/gpt_01.md`; put GPT's
-  30 fare predictions in `results/direct_llm_prediction/gpt_predictions.csv`.
-* Claude: save the chats for integration, cleaning, transformation and testing, and paste the full responses
-  for feature selection and modeling (only summaries were saved).
-* Fill the TODO cells in `results/comparisons.md`, the LLM versions above, Yassin Khanji's student ID and the
-  presenters.
-* After adding GPT's predictions, rerun the modeling notebook and run
-  `python make_slides.py .` to refresh `slides.pdf`.
 
 ## Data
 
@@ -72,16 +61,16 @@ notebooks/
 prompts/                       All prompts and LLM responses, one folder per stage (see prompts/README.md)
 results/
   improvement_table.md         RMSE after each data preparation step
-  comparisons.md               Claude vs GPT, models, direct LLM prediction, dataset awareness
+  comparisons.md               Claude's advice vs our experiments, models, direct LLM prediction, dataset awareness
   metrics.json                 Every number in results/, written by the Phase 2 notebook
   figures/                     Charts used in the slides
-  direct_llm_prediction/       The 30 test trips given to the LLMs, their predictions and the scores
-  dataset_awareness/           The 5 masked rows and the LLM completions
+  direct_llm_prediction/       The 30 test trips given to Claude, its predictions and the scores
+  dataset_awareness/           The 5 masked rows and Claude's completions
 modal_run.py                   Runs the Phase 2 notebook on Modal
-slides.pdf                     Final presentation
+slides.pdf                     Final presentation (rebuild with `python make_slides.py .`)
 ```
 
-Prompt files are named by LLM and in order: `claude_01.md`, `claude_02.md`, `gpt_01.md`, ...
+Prompt files are named in order: `claude_01.md`, `claude_02.md`, ...
 Each file holds the prompt and the response.
 
 ## How to run

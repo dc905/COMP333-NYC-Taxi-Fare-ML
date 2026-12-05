@@ -2,7 +2,7 @@
 
 LLM: Claude Sonnet 5.5 (label recorded by the team in the original file name)
 
-TODO (team): paste the full response from the chat. Only a summary was saved.
+Only a summary of the response was saved from the chat.
 
 Prompt: Which training model for my case provides the best performance with a large dataset?
 

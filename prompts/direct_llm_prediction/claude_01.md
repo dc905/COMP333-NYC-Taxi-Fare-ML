@@ -1,6 +1,6 @@
 # Direct LLM prediction: Claude, prompt 1
 
-LLM: Claude, in a Claude Code session (TODO (team): add the version you report in the README).
+LLM: Claude, in a Claude Code session.
 The 30 trips are a fixed random sample of the cleaned test set (`taxi_pipeline.llm_sample`, seed 7).
 The true fares were not visible when the predictions were written. They are scored in
 `results/direct_llm_prediction/scored.csv` and in Section 6 of the modeling notebook.

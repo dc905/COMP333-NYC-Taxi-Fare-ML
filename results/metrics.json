@@ -140,28 +140,28 @@
     {
       "step": "Baseline",
       "test_RMSE": 6.475033987542359,
-      "seconds": 17.348822593688965,
+      "seconds": 19.15078902244568,
       "delta_vs_baseline": 0.0,
       "delta_vs_previous_step": NaN
     },
     {
       "step": "+ Cleaning",
       "test_RMSE": 5.53625105215345,
-      "seconds": 16.261329650878906,
+      "seconds": 18.797765254974365,
       "delta_vs_baseline": -0.9387829353889092,
       "delta_vs_previous_step": -0.9387829353889092
     },
     {
       "step": "+ Transformation",
       "test_RMSE": 4.209485610072684,
-      "seconds": 18.162914752960205,
+      "seconds": 19.9814932346344,
       "delta_vs_baseline": -2.265548377469675,
       "delta_vs_previous_step": -1.3267654420807657
     },
     {
       "step": "+ Feature selection",
       "test_RMSE": 4.208611998549941,
-      "seconds": 16.55768370628357,
+      "seconds": 18.87596106529236,
       "delta_vs_baseline": -2.266421988992418,
       "delta_vs_previous_step": -0.0008736115227430119
     }
@@ -172,105 +172,105 @@
       "Adjusted R-Squared": 0.85482,
       "R-Squared": 0.85519,
       "RMSE": 0.27843,
-      "Time Taken": 6.35048
+      "Time Taken": 6.85471
     },
     {
       "Model": "RandomForestRegressor",
       "Adjusted R-Squared": 0.84739,
       "R-Squared": 0.84777,
       "RMSE": 0.28546,
-      "Time Taken": 9.6698
+      "Time Taken": 9.92246
     },
     {
       "Model": "LGBMRegressor",
       "Adjusted R-Squared": 0.84618,
       "R-Squared": 0.84657,
       "RMSE": 0.28659,
-      "Time Taken": 0.18769
+      "Time Taken": 0.20307
     },
     {
       "Model": "HistGradientBoostingRegressor",
       "Adjusted R-Squared": 0.84437,
       "R-Squared": 0.84476,
       "RMSE": 0.28827,
-      "Time Taken": 0.37145
+      "Time Taken": 0.34099
     },
     {
       "Model": "XGBRegressor",
       "Adjusted R-Squared": 0.84043,
       "R-Squared": 0.84083,
       "RMSE": 0.2919,
-      "Time Taken": 0.2598
+      "Time Taken": 0.63304
     },
     {
       "Model": "BaggingRegressor",
       "Adjusted R-Squared": 0.82653,
       "R-Squared": 0.82696,
       "RMSE": 0.30435,
-      "Time Taken": 0.93586
+      "Time Taken": 0.96438
     },
     {
       "Model": "GradientBoostingRegressor",
       "Adjusted R-Squared": 0.79101,
       "R-Squared": 0.79154,
       "RMSE": 0.33406,
-      "Time Taken": 2.62088
+      "Time Taken": 2.89322
     },
     {
       "Model": "KNeighborsRegressor",
       "Adjusted R-Squared": 0.72319,
       "R-Squared": 0.72388,
       "RMSE": 0.38446,
-      "Time Taken": 0.27846
+      "Time Taken": 0.33714
     },
     {
       "Model": "DecisionTreeRegressor",
       "Adjusted R-Squared": 0.71205,
       "R-Squared": 0.71277,
       "RMSE": 0.39212,
-      "Time Taken": 0.19643
+      "Time Taken": 0.21639
     },
     {
       "Model": "ExtraTreeRegressor",
       "Adjusted R-Squared": 0.69431,
       "R-Squared": 0.69507,
       "RMSE": 0.40402,
-      "Time Taken": 0.08191
+      "Time Taken": 0.07682
     },
     {
       "Model": "LassoLarsIC",
       "Adjusted R-Squared": 0.6706,
       "R-Squared": 0.67142,
       "RMSE": 0.4194,
-      "Time Taken": 0.15901
+      "Time Taken": 0.1146
     },
     {
       "Model": "Lars",
       "Adjusted R-Squared": 0.6706,
       "R-Squared": 0.67142,
       "RMSE": 0.4194,
-      "Time Taken": 0.02195
+      "Time Taken": 0.20543
     },
     {
       "Model": "LinearRegression",
       "Adjusted R-Squared": 0.6706,
       "R-Squared": 0.67142,
       "RMSE": 0.4194,
-      "Time Taken": 0.08866
+      "Time Taken": 0.1265
     },
     {
       "Model": "TransformedTargetRegressor",
       "Adjusted R-Squared": 0.6706,
       "R-Squared": 0.67142,
       "RMSE": 0.4194,
-      "Time Taken": 0.02584
+      "Time Taken": 0.10284
     },
     {
       "Model": "LassoLarsCV",
       "Adjusted R-Squared": 0.6706,
       "R-Squared": 0.67142,
       "RMSE": 0.4194,
-      "Time Taken": 0.12923
+      "Time Taken": 0.08706
     }
   ],
   "flaml": {
@@ -293,7 +293,7 @@
       "test_RMSE": 4.0557253338768575,
       "test_MAE": 1.2515938496863628,
       "test_R2": 0.9465708844224173,
-      "train_seconds": 47.9,
+      "train_seconds": 48.9,
       "note": "60 trees, each on a 15% bootstrap sample"
     },
     {
@@ -302,7 +302,7 @@
       "test_RMSE": 4.159832641338304,
       "test_MAE": 1.263679082165912,
       "test_R2": 0.9437927120172777,
-      "train_seconds": 1033.3,
+      "train_seconds": 1028.0,
       "note": "best: lgbm; {'n_estimators': 1064, 'num_leaves': 246, 'min_child_samples': 26, 'learning_rate': np.float64(0.06131557702469089), 'log_max_bin': 8, 'colsample_bytree': np.float64(0.7447752188060847), 'reg_alpha': np.float64(2.0047016435666736), 'reg_lambda': np.float64(0.2669363642031469)}"
     },
     {
@@ -311,7 +311,7 @@
       "test_RMSE": 4.143905788661105,
       "test_MAE": 1.2592395905115072,
       "test_R2": 0.944222292495697,
-      "train_seconds": 67.3,
+      "train_seconds": 73.2,
       "note": "1099 trees chosen on validation"
     },
     {
@@ -320,7 +320,7 @@
       "test_RMSE": 4.208611998549941,
       "test_MAE": 1.2954509260375908,
       "test_R2": 0.9424667785434397,
-      "train_seconds": 16.6,
+      "train_seconds": 18.9,
       "note": ""
     },
     {
@@ -329,7 +329,7 @@
       "test_RMSE": 4.265442263370893,
       "test_MAE": 1.3037817547935775,
       "test_R2": 0.9409025081178112,
-      "train_seconds": 37.6,
+      "train_seconds": 39.0,
       "note": ""
     },
     {
@@ -338,7 +338,7 @@
       "test_RMSE": 4.324094171021197,
       "test_MAE": 1.3049776958992076,
       "test_R2": 0.9392660956398852,
-      "train_seconds": 26.4,
+      "train_seconds": 29.0,
       "note": ""
     },
     {
@@ -347,7 +347,7 @@
       "test_RMSE": 12.131461952593154,
       "test_MAE": 4.902901075521404,
       "test_R2": 0.5219567446923407,
-      "train_seconds": 4.3,
+      "train_seconds": 4.2,
       "note": ""
     },
     {
@@ -538,7 +538,7 @@
     "test_trips_Nov24_30": 136701,
     "test_RMSE_last_week": 4.446431254512764,
     "random_split_RMSE_same_rows": 4.051328052608154,
-    "seconds": 40.4
+    "seconds": 43.1
   },
   "direct_llm_prediction": {
     "baseline_model": {
@@ -552,10 +552,6 @@
     "claude_direct": {
       "rows_scored": 30,
       "RMSE": 11.313858021618149
-    },
-    "gpt_direct": {
-      "rows_scored": 0,
-      "RMSE": null
     }
   }
 }

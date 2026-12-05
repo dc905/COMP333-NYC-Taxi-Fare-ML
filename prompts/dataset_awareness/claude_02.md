@@ -1,6 +1,6 @@
 # Dataset awareness: Claude, prompt 2 (complete rows)
 
-LLM: Claude, in a Claude Code session (TODO (team): add the version you report in the README).
+LLM: Claude, in a Claude Code session.
 Five real trips were drawn at random from the November 2025 file (seed 11), and three values were hidden.
 The true values were not visible when the answer was written. Scored values are in
 `results/dataset_awareness/claude_completions_scored.csv`.
