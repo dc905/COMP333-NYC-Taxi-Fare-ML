@@ -1,0 +1,5 @@
+Prompt: Which training model for my case provides the best performance with a large dataset?
+
+Suggestion: Provides models with specific use cases. For large tabular datasets which is relevant for our project, the LLM suggested LightGBM, XGBoost, CatBoost, with emphasis on LightGBM for its "excellent speed, scalability, and predictive performance on structured data."
+
+The team has decided to implement LightGBM as it is suggested as a clear favorite.
