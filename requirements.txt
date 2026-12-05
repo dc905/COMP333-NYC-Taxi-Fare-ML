@@ -1,6 +1,14 @@
-pandas
-numpy
+# Versions used for the results in results/ (Python 3.13)
+pandas==3.0.5
+numpy==2.5.3
 requests
-pyarrow
-scikit-learn
-matplotlib
+pyarrow==26.0.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+lightgbm==4.7.0
+xgboost==3.4.1
+flaml==2.8.0
+lazypredict==0.4.0
+# To run the notebooks from the command line (and on Modal)
+nbconvert
+ipykernel

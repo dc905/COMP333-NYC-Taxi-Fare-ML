@@ -1,0 +1,557 @@
+{
+  "sizes": {
+    "train_sub (raw)": 3009667,
+    "train_sub (cleaned)": 2621551,
+    "validation (cleaned)": 291784,
+    "test (cleaned)": 727721
+  },
+  "feature_selection": {
+    "table": [
+      {
+        "k": 5,
+        "val_RMSE": 7.213121605558764
+      },
+      {
+        "k": 8,
+        "val_RMSE": 6.166803600331649
+      },
+      {
+        "k": 12,
+        "val_RMSE": 4.726670512135296
+      },
+      {
+        "k": 16,
+        "val_RMSE": 4.086540724129656
+      },
+      {
+        "k": 20,
+        "val_RMSE": 4.0708145928587385
+      },
+      {
+        "k": 25,
+        "val_RMSE": 3.996876862173534
+      },
+      {
+        "k": 30,
+        "val_RMSE": 4.009789728708774
+      },
+      {
+        "k": 44,
+        "val_RMSE": 3.99588357128802
+      }
+    ],
+    "k_selected": 25,
+    "selected": [
+      "duration_min_std",
+      "log_distance",
+      "passenger_count_missing",
+      "weekday",
+      "VendorID",
+      "is_airport_trip",
+      "temperature_2m_std",
+      "relative_humidity_2m_std",
+      "wind_speed_10m_std",
+      "rate_5",
+      "pickup_hour_of_day",
+      "rate_2",
+      "PULocationID",
+      "rate_1",
+      "rate_99",
+      "DOLocationID",
+      "PU_Manhattan",
+      "is_holiday",
+      "weather_clear",
+      "DO_Manhattan",
+      "rate_3",
+      "weather_cloudy",
+      "rate_4",
+      "PU_Queens",
+      "is_rain"
+    ],
+    "dropped": [
+      "weather_drizzle",
+      "PU_Brooklyn",
+      "precipitation",
+      "DO_Staten Island",
+      "is_weekend",
+      "PU_Staten Island",
+      "PU_Bronx",
+      "DO_Brooklyn",
+      "DO_Queens",
+      "DO_Bronx",
+      "DO_EWR",
+      "passenger_count",
+      "snowfall",
+      "weather_rain",
+      "PU_EWR",
+      "weather_snow",
+      "PU_Unknown",
+      "DO_Unknown",
+      "rate_6"
+    ],
+    "gain_ranking": [
+      "duration_min_std",
+      "log_distance",
+      "passenger_count_missing",
+      "weekday",
+      "VendorID",
+      "is_airport_trip",
+      "temperature_2m_std",
+      "relative_humidity_2m_std",
+      "wind_speed_10m_std",
+      "rate_5",
+      "pickup_hour_of_day",
+      "rate_2",
+      "PULocationID",
+      "rate_1",
+      "rate_99",
+      "DOLocationID",
+      "PU_Manhattan",
+      "is_holiday",
+      "weather_clear",
+      "DO_Manhattan",
+      "rate_3",
+      "weather_cloudy",
+      "rate_4",
+      "PU_Queens",
+      "is_rain",
+      "weather_drizzle",
+      "PU_Brooklyn",
+      "precipitation",
+      "DO_Staten Island",
+      "is_weekend",
+      "PU_Staten Island",
+      "PU_Bronx",
+      "DO_Brooklyn",
+      "DO_Queens",
+      "DO_Bronx",
+      "DO_EWR",
+      "passenger_count",
+      "snowfall",
+      "weather_rain",
+      "PU_EWR",
+      "weather_snow",
+      "PU_Unknown",
+      "DO_Unknown",
+      "rate_6"
+    ]
+  },
+  "improvement": [
+    {
+      "step": "Baseline",
+      "test_RMSE": 6.475033987542359,
+      "seconds": 19.15078902244568,
+      "delta_vs_baseline": 0.0,
+      "delta_vs_previous_step": NaN
+    },
+    {
+      "step": "+ Cleaning",
+      "test_RMSE": 5.53625105215345,
+      "seconds": 18.797765254974365,
+      "delta_vs_baseline": -0.9387829353889092,
+      "delta_vs_previous_step": -0.9387829353889092
+    },
+    {
+      "step": "+ Transformation",
+      "test_RMSE": 4.209485610072684,
+      "seconds": 19.9814932346344,
+      "delta_vs_baseline": -2.265548377469675,
+      "delta_vs_previous_step": -1.3267654420807657
+    },
+    {
+      "step": "+ Feature selection",
+      "test_RMSE": 4.208611998549941,
+      "seconds": 18.87596106529236,
+      "delta_vs_baseline": -2.266421988992418,
+      "delta_vs_previous_step": -0.0008736115227430119
+    }
+  ],
+  "lazypredict_top15": [
+    {
+      "Model": "ExtraTreesRegressor",
+      "Adjusted R-Squared": 0.85482,
+      "R-Squared": 0.85519,
+      "RMSE": 0.27843,
+      "Time Taken": 6.85471
+    },
+    {
+      "Model": "RandomForestRegressor",
+      "Adjusted R-Squared": 0.84739,
+      "R-Squared": 0.84777,
+      "RMSE": 0.28546,
+      "Time Taken": 9.92246
+    },
+    {
+      "Model": "LGBMRegressor",
+      "Adjusted R-Squared": 0.84618,
+      "R-Squared": 0.84657,
+      "RMSE": 0.28659,
+      "Time Taken": 0.20307
+    },
+    {
+      "Model": "HistGradientBoostingRegressor",
+      "Adjusted R-Squared": 0.84437,
+      "R-Squared": 0.84476,
+      "RMSE": 0.28827,
+      "Time Taken": 0.34099
+    },
+    {
+      "Model": "XGBRegressor",
+      "Adjusted R-Squared": 0.84043,
+      "R-Squared": 0.84083,
+      "RMSE": 0.2919,
+      "Time Taken": 0.63304
+    },
+    {
+      "Model": "BaggingRegressor",
+      "Adjusted R-Squared": 0.82653,
+      "R-Squared": 0.82696,
+      "RMSE": 0.30435,
+      "Time Taken": 0.96438
+    },
+    {
+      "Model": "GradientBoostingRegressor",
+      "Adjusted R-Squared": 0.79101,
+      "R-Squared": 0.79154,
+      "RMSE": 0.33406,
+      "Time Taken": 2.89322
+    },
+    {
+      "Model": "KNeighborsRegressor",
+      "Adjusted R-Squared": 0.72319,
+      "R-Squared": 0.72388,
+      "RMSE": 0.38446,
+      "Time Taken": 0.33714
+    },
+    {
+      "Model": "DecisionTreeRegressor",
+      "Adjusted R-Squared": 0.71205,
+      "R-Squared": 0.71277,
+      "RMSE": 0.39212,
+      "Time Taken": 0.21639
+    },
+    {
+      "Model": "ExtraTreeRegressor",
+      "Adjusted R-Squared": 0.69431,
+      "R-Squared": 0.69507,
+      "RMSE": 0.40402,
+      "Time Taken": 0.07682
+    },
+    {
+      "Model": "LassoLarsIC",
+      "Adjusted R-Squared": 0.6706,
+      "R-Squared": 0.67142,
+      "RMSE": 0.4194,
+      "Time Taken": 0.1146
+    },
+    {
+      "Model": "Lars",
+      "Adjusted R-Squared": 0.6706,
+      "R-Squared": 0.67142,
+      "RMSE": 0.4194,
+      "Time Taken": 0.20543
+    },
+    {
+      "Model": "LinearRegression",
+      "Adjusted R-Squared": 0.6706,
+      "R-Squared": 0.67142,
+      "RMSE": 0.4194,
+      "Time Taken": 0.1265
+    },
+    {
+      "Model": "TransformedTargetRegressor",
+      "Adjusted R-Squared": 0.6706,
+      "R-Squared": 0.67142,
+      "RMSE": 0.4194,
+      "Time Taken": 0.10284
+    },
+    {
+      "Model": "LassoLarsCV",
+      "Adjusted R-Squared": 0.6706,
+      "R-Squared": 0.67142,
+      "RMSE": 0.4194,
+      "Time Taken": 0.08706
+    }
+  ],
+  "flaml": {
+    "best_estimator": "lgbm",
+    "best_config": {
+      "n_estimators": 1064,
+      "num_leaves": 246,
+      "min_child_samples": 26,
+      "learning_rate": 0.06131557702469089,
+      "log_max_bin": 8,
+      "colsample_bytree": 0.7447752188060847,
+      "reg_alpha": 2.0047016435666736,
+      "reg_lambda": 0.2669363642031469
+    }
+  },
+  "model_comparison": [
+    {
+      "model": "Random forest",
+      "val_RMSE": 3.8911100105652254,
+      "test_RMSE": 4.0557253338768575,
+      "test_MAE": 1.2515938496863628,
+      "test_R2": 0.9465708844224173,
+      "train_seconds": 48.9,
+      "note": "60 trees, each on a 15% bootstrap sample"
+    },
+    {
+      "model": "FLAML AutoML",
+      "val_RMSE": 3.9332140789224783,
+      "test_RMSE": 4.159832641338304,
+      "test_MAE": 1.263679082165912,
+      "test_R2": 0.9437927120172777,
+      "train_seconds": 1028.0,
+      "note": "best: lgbm; {'n_estimators': 1064, 'num_leaves': 246, 'min_child_samples': 26, 'learning_rate': np.float64(0.06131557702469089), 'log_max_bin': 8, 'colsample_bytree': np.float64(0.7447752188060847), 'reg_alpha': np.float64(2.0047016435666736), 'reg_lambda': np.float64(0.2669363642031469)}"
+    },
+    {
+      "model": "LightGBM (early stopping)",
+      "val_RMSE": 3.933639858257184,
+      "test_RMSE": 4.143905788661105,
+      "test_MAE": 1.2592395905115072,
+      "test_R2": 0.944222292495697,
+      "train_seconds": 73.2,
+      "note": "1099 trees chosen on validation"
+    },
+    {
+      "model": "LightGBM (fixed settings)",
+      "val_RMSE": 3.996876862173534,
+      "test_RMSE": 4.208611998549941,
+      "test_MAE": 1.2954509260375908,
+      "test_R2": 0.9424667785434397,
+      "train_seconds": 18.9,
+      "note": ""
+    },
+    {
+      "model": "HistGradientBoosting (sklearn)",
+      "val_RMSE": 4.0623524450159945,
+      "test_RMSE": 4.265442263370893,
+      "test_MAE": 1.3037817547935775,
+      "test_R2": 0.9409025081178112,
+      "train_seconds": 39.0,
+      "note": ""
+    },
+    {
+      "model": "XGBoost",
+      "val_RMSE": 4.112642268239593,
+      "test_RMSE": 4.324094171021197,
+      "test_MAE": 1.3049776958992076,
+      "test_R2": 0.9392660956398852,
+      "train_seconds": 29.0,
+      "note": ""
+    },
+    {
+      "model": "Ridge regression",
+      "val_RMSE": 12.820450668214884,
+      "test_RMSE": 12.131461952593154,
+      "test_MAE": 4.902901075521404,
+      "test_R2": 0.5219567446923407,
+      "train_seconds": 4.2,
+      "note": ""
+    },
+    {
+      "model": "Mean predictor (naive)",
+      "val_RMSE": 18.194782007614727,
+      "test_RMSE": 18.174918202257974,
+      "test_MAE": 10.661618846187968,
+      "test_R2": -0.07296571275586183,
+      "train_seconds": 0.0,
+      "note": ""
+    }
+  ],
+  "final_test": {
+    "model": "Random forest",
+    "test_RMSE": 4.0557253338768575,
+    "test_MAE": 1.2515938496863628,
+    "test_R2": 0.9465708844224173,
+    "train_RMSE_500k_sample": 3.880099138579425,
+    "baseline_test_RMSE": 6.475033987542359,
+    "negative_predictions": 0
+  },
+  "error_by_segment": {
+    "distance_band": [
+      {
+        "distance_band": "0-1 mi",
+        "trips": 163606,
+        "mean_fare": 8.899,
+        "RMSE": 3.682
+      },
+      {
+        "distance_band": "1-2 mi",
+        "trips": 223924,
+        "mean_fare": 12.493,
+        "RMSE": 2.453
+      },
+      {
+        "distance_band": "2-5 mi",
+        "trips": 202763,
+        "mean_fare": 18.977,
+        "RMSE": 3.819
+      },
+      {
+        "distance_band": "5-10 mi",
+        "trips": 77973,
+        "mean_fare": 31.894,
+        "RMSE": 5.534
+      },
+      {
+        "distance_band": "10-20 mi",
+        "trips": 53116,
+        "mean_fare": 57.745,
+        "RMSE": 5.538
+      },
+      {
+        "distance_band": "20+ mi",
+        "trips": 6339,
+        "mean_fare": 89.633,
+        "RMSE": 15.02
+      }
+    ],
+    "is_airport_trip": [
+      {
+        "is_airport_trip": "0",
+        "trips": 663327,
+        "mean_fare": 15.872,
+        "RMSE": 3.881
+      },
+      {
+        "is_airport_trip": "1",
+        "trips": 64394,
+        "mean_fare": 57.383,
+        "RMSE": 5.542
+      }
+    ],
+    "RatecodeID": [
+      {
+        "RatecodeID": "1",
+        "trips": 553373,
+        "mean_fare": 16.829,
+        "RMSE": 0.927
+      },
+      {
+        "RatecodeID": "2",
+        "trips": 19210,
+        "mean_fare": 70.0,
+        "RMSE": 3.405
+      },
+      {
+        "RatecodeID": "3",
+        "trips": 2403,
+        "mean_fare": 77.813,
+        "RMSE": 5.019
+      },
+      {
+        "RatecodeID": "4",
+        "trips": 1816,
+        "mean_fare": 110.313,
+        "RMSE": 20.815
+      },
+      {
+        "RatecodeID": "5",
+        "trips": 4999,
+        "mean_fare": 75.987,
+        "RMSE": 26.366
+      },
+      {
+        "RatecodeID": "99",
+        "trips": 145920,
+        "mean_fare": 19.179,
+        "RMSE": 6.901
+      }
+    ],
+    "PU_Borough": [
+      {
+        "PU_Borough": "Bronx",
+        "trips": 5939,
+        "mean_fare": 28.562,
+        "RMSE": 5.416
+      },
+      {
+        "PU_Borough": "Brooklyn",
+        "trips": 23824,
+        "mean_fare": 23.576,
+        "RMSE": 7.154
+      },
+      {
+        "PU_Borough": "EWR",
+        "trips": 29,
+        "mean_fare": 81.184,
+        "RMSE": 32.062
+      },
+      {
+        "PU_Borough": "Manhattan",
+        "trips": 630180,
+        "mean_fare": 16.044,
+        "RMSE": 3.454
+      },
+      {
+        "PU_Borough": "Queens",
+        "trips": 66394,
+        "mean_fare": 50.307,
+        "RMSE": 6.318
+      },
+      {
+        "PU_Borough": "Staten Island",
+        "trips": 50,
+        "mean_fare": 22.848,
+        "RMSE": 20.921
+      },
+      {
+        "PU_Borough": "Unknown",
+        "trips": 1305,
+        "mean_fare": 28.854,
+        "RMSE": 16.539
+      }
+    ],
+    "is_holiday": [
+      {
+        "is_holiday": "0",
+        "trips": 689487,
+        "mean_fare": 19.613,
+        "RMSE": 4.05
+      },
+      {
+        "is_holiday": "1",
+        "trips": 38234,
+        "mean_fare": 18.313,
+        "RMSE": 4.159
+      }
+    ],
+    "is_weekend": [
+      {
+        "is_weekend": "0",
+        "trips": 480344,
+        "mean_fare": 19.608,
+        "RMSE": 3.872
+      },
+      {
+        "is_weekend": "1",
+        "trips": 247377,
+        "mean_fare": 19.423,
+        "RMSE": 4.391
+      }
+    ]
+  },
+  "time_based_check": {
+    "train_trips_before_Nov24": 2130332,
+    "test_trips_Nov24_30": 136701,
+    "test_RMSE_last_week": 4.446431254512764,
+    "random_split_RMSE_same_rows": 4.051328052608154,
+    "seconds": 43.1
+  },
+  "direct_llm_prediction": {
+    "baseline_model": {
+      "rows_scored": 30,
+      "RMSE": 3.923231661101173
+    },
+    "final_pipeline": {
+      "rows_scored": 30,
+      "RMSE": 1.8520988094591495
+    },
+    "claude_direct": {
+      "rows_scored": 30,
+      "RMSE": 11.313858021618149
+    }
+  }
+}
