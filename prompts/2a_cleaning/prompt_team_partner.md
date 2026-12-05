@@ -1,0 +1,38 @@
+# Stage 2a — Data Cleaning (Partner-Style Prompt)
+
+**Target LLMs (Team 10 Sheet):**
+- LLM 1: `Claude (Sonnet-5.5 / Opus-5.5)` -> save verbatim reply in `prompts/2a_cleaning/claude_01.md`
+- LLM 2: `GPT (GPT-6 chat / 6.2-sol)` -> save verbatim reply in `prompts/2a_cleaning/gpt_01.md`
+
+---
+
+## Prompt to Copy & Paste
+
+```text
+We are continuing our COMP 333 NYC Yellow Taxi fare prediction pipeline (November 2025, target = `fare_amount` in USD, metric = RMSE). We want your critique of our Data Cleaning strategy before we lock it into our leakage-free pipeline.
+
+What our EDA on the 4,181,420 integrated trips revealed:
+1. Block missingness: Exactly 1,014,740 rows (24.27%) are missing 5 columns together (`passenger_count`, `RatecodeID`, `store_and_fwd_flag`, `congestion_surcharge`, `Airport_fee`) — and 100% of those rows have `payment_type = 0` (not in the standard TLC dictionary). Their times, distances, zones, and `fare_amount` are intact.
+   - Our plan: keep these trips, add a binary `passenger_count_missing` flag, impute `passenger_count` with the training-set median (1), set `RatecodeID = 99` (TLC code for Null/unknown), and `store_and_fwd_flag = "N"`.
+2. Hidden nulls: 31,090 trips (0.74%) have zone IDs 264/265 stored as text `"N/A"`/`"Unknown"`; we relabel to `"Unknown"` and keep them.
+3. Exact duplicates across all 20 TLC columns: 0 rows found.
+4. Physical validity filters (removing 540,364 trips = 12.92%, leaving 3,641,056 valid trips):
+   - Remove `fare_amount <= 0` (397,555 rows: refunds/voids/adjustments)
+   - Remove `trip_distance <= 0` (109,420) or `> 100` miles (223)
+   - Remove `duration_min <= 0` (62,120) or `> 180` min (1,735)
+   - Remove `speed_mph > 80` (1,171 exclusive trips with `duration_min > 0`; 63,291 marginal when `duration_min <= 0` trips receive `inf` speed)
+   - Correct `passenger_count == 0` or `> 6` (19,951) to the training median (1) without dropping the trip.
+5. IQR check after rule-based cleaning flags 8.05% of fares (>$44.30) and 12.24% of distances (>7.74 mi), of which 73.4% and 62.4% respectively are valid airport trips (JFK/LGA/EWR). We plan to RETAIN all IQR outliers.
+
+Our questions for you:
+1. Why is keeping the `passenger_count_missing` flag important if those 1.01M `payment_type = 0` trips behave differently from standard metered trips (e.g., e-hail/Flex fares)? What risk does keeping them pose to RMSE?
+2. Critique our validity thresholds (`fare > 0`, `distance <= 100`, `duration <= 180`, `speed <= 80`). Are there edge cases (e.g., $0.01 glitch fares, or very short trips with GPS clock rounding > 80 mph, or negotiated flat fares with 0.01 mi recorded) that could still distort RMSE?
+3. When evaluating on the held-out test set, is it valid to apply the same deterministic validity filter to the test set, and why must imputation statistics (median, mode) still be fitted ONLY on the training split?
+```
+
+---
+
+## Team Validation & Human Judgment Log
+
+- **How we validated:** Checked missingness co-occurrence (`1,014,740` identical rows), confirmed `0` exact duplicates, confirmed `73.4%` of IQR fare outliers are airport trips, and tested RMSE by segment (`passenger_count_missing == 1` vs `0`) in `scripts/run_modeling_and_verification.py`.
+- **What we changed based on our own judgment:** Split raw trips 72/8/20 FIRST before fitting `passenger_median` and `store_and_fwd_mode`, retained IQR outliers so airport fares are learned accurately, and kept `passenger_count_missing` (which later turned out to be one of the top features by LightGBM gain!).
