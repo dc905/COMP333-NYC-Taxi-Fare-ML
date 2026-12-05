@@ -1,0 +1,6 @@
+trip_id,VendorID,tpep_pickup_datetime,tpep_dropoff_datetime,passenger_count,trip_distance,RatecodeID,PULocationID,PU_Zone,DOLocationID,DO_Zone,payment_type,fare_amount,tip_amount,total_amount
+83,2,2025-11-01 00:16:24,2025-11-01 00:35:56,1.0,2.85,1.0,224,Stuy Town/Peter Cooper Village,141,Lenox Hill West,1,19.1,4.97,29.82
+2216616,2,2025-11-20 20:42:40,2025-11-20 20:56:39,1.0,1.98,1.0,162,Midtown East,4,Alphabet City,1,14.2,3.99,23.94
+1233373,1,2025-11-12 10:57:20,2025-11-12 11:30:12,1.0,2.8,1.0,186,Penn Station/Madison Sq West,211,SoHo,1,23.3,5.6,33.65
+2730556,2,2025-11-25 18:41:22,2025-11-25 19:27:57,1.0,4.3,1.0,158,Meatpacking/West Village West,239,Upper West Side South,1,40.1,9.47,56.82
+953411,2,2025-11-09 14:21:31,2025-11-09 14:27:57,1.0,0.96,1.0,237,Upper East Side South,236,Upper East Side North,1,8.6,3.78,16.38

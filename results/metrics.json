@@ -1,0 +1,1063 @@
+{
+  "generated_utc": "2026-12-05T19:21:02Z",
+  "total_runtime_seconds": 1499.76,
+  "team_coordination_note": "Raw-data baseline and step-by-step cleaning/transformation improvement table (results/improvement_table.md) are owned by branch Evaluation-Metrics-Baseline-AdamS.",
+  "dataset": {
+    "raw_rows": 4181444,
+    "out_of_month_removed": 24,
+    "integrated_rows": 4181420,
+    "integrated_columns": 40,
+    "weather_rows": 720,
+    "holiday_rows": 11,
+    "zone_rows": 265
+  },
+  "splits": {
+    "seed_test": 42,
+    "seed_val": 43,
+    "train_sub": {
+      "rows_in": 3010622,
+      "rows_out": 2621551,
+      "rows_removed": 389071,
+      "pct_removed": 12.9233,
+      "fare_le_0": 286274,
+      "dist_le_0": 78890,
+      "dist_gt_100": 168,
+      "dur_le_0": 44593,
+      "dur_gt_180": 1288,
+      "speed_gt_80": 45442
+    },
+    "val": {
+      "rows_in": 334514,
+      "rows_out": 291030,
+      "rows_removed": 43484,
+      "pct_removed": 12.9992,
+      "fare_le_0": 31822,
+      "dist_le_0": 8914,
+      "dist_gt_100": 20,
+      "dur_le_0": 5071,
+      "dur_gt_180": 126,
+      "speed_gt_80": 5160
+    },
+    "test": {
+      "rows_in": 836284,
+      "rows_out": 728475,
+      "rows_removed": 107809,
+      "pct_removed": 12.8914,
+      "fare_le_0": 79459,
+      "dist_le_0": 21616,
+      "dist_gt_100": 35,
+      "dur_le_0": 12456,
+      "dur_gt_180": 321,
+      "speed_gt_80": 12689
+    }
+  },
+  "preprocessor_fitted_params": {
+    "passenger_median": 1.0,
+    "store_and_fwd_mode": "N",
+    "trip_distance_minmax": {
+      "min": 0.01,
+      "max": 97.9
+    },
+    "standard_scaler": {
+      "temperature_2m": {
+        "mean": 46.5264,
+        "std": 7.2753
+      },
+      "relative_humidity_2m": {
+        "mean": 64.6535,
+        "std": 16.1538
+      },
+      "wind_speed_10m": {
+        "mean": 6.7124,
+        "std": 3.8012
+      },
+      "duration_min": {
+        "mean": 18.323,
+        "std": 14.7758
+      }
+    },
+    "onehot_categories": {
+      "weather_cat": [
+        "clear",
+        "cloudy",
+        "drizzle",
+        "rain",
+        "snow"
+      ],
+      "PU_Borough": [
+        "Bronx",
+        "Brooklyn",
+        "EWR",
+        "Manhattan",
+        "Queens",
+        "Staten Island",
+        "Unknown"
+      ],
+      "DO_Borough": [
+        "Bronx",
+        "Brooklyn",
+        "EWR",
+        "Manhattan",
+        "Queens",
+        "Staten Island",
+        "Unknown"
+      ],
+      "RatecodeID": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "99"
+      ]
+    },
+    "n_features": 60
+  },
+  "leakage_audit": {
+    "split_before_fit": true,
+    "train_val_test_trip_id_disjoint": true,
+    "leakage_columns_blocked": [
+      "Airport_fee",
+      "airport_fee",
+      "cbd_congestion_fee",
+      "congestion_surcharge",
+      "extra",
+      "fare_amount",
+      "improvement_surcharge",
+      "log_fare",
+      "mta_tax",
+      "payment_type",
+      "tip_amount",
+      "tolls_amount",
+      "total_amount"
+    ],
+    "leakage_columns_in_X": 0,
+    "scaler_fitted_on_train_only_verified": true,
+    "train_sub_temp_mean": 46.526433,
+    "fitted_scaler_temp_mean": 46.526433,
+    "full_dataset_temp_mean": 46.527644,
+    "ewr_airport_fix_applied": true
+  },
+  "feature_selection": {
+    "total_engineered_features": 60,
+    "selected_k": 30,
+    "selection_criterion": "Smallest top-k by LightGBM gain within +0.20% of full-feature validation RMSE",
+    "selected_features": [
+      "duration_min_std",
+      "duration_min",
+      "trip_distance",
+      "passenger_count_missing",
+      "weekday",
+      "is_airport_trip",
+      "VendorID",
+      "temperature_2m",
+      "relative_humidity_2m",
+      "rate_5",
+      "wind_speed_10m",
+      "RatecodeID",
+      "pickup_hour_of_day",
+      "rate_2",
+      "is_holiday",
+      "wind_speed_10m_std",
+      "PU_Manhattan",
+      "pickup_hour_cos",
+      "weather_code",
+      "temperature_2m_std",
+      "PULocationID",
+      "pickup_hour_sin",
+      "DOLocationID",
+      "relative_humidity_2m_std",
+      "DO_Manhattan",
+      "rate_1",
+      "weather_cloudy",
+      "DO_Staten Island",
+      "rate_3",
+      "weather_clear"
+    ],
+    "sweep": [
+      {
+        "k": 10,
+        "val_rmse": 5.5934,
+        "delta_vs_all_pct": 30.843
+      },
+      {
+        "k": 15,
+        "val_rmse": 4.352,
+        "delta_vs_all_pct": 1.804
+      },
+      {
+        "k": 20,
+        "val_rmse": 4.3257,
+        "delta_vs_all_pct": 1.188
+      },
+      {
+        "k": 25,
+        "val_rmse": 4.2848,
+        "delta_vs_all_pct": 0.232
+      },
+      {
+        "k": 30,
+        "val_rmse": 4.2753,
+        "delta_vs_all_pct": 0.009
+      },
+      {
+        "k": 40,
+        "val_rmse": 4.2899,
+        "delta_vs_all_pct": 0.351
+      },
+      {
+        "k": 60,
+        "val_rmse": 4.2749,
+        "delta_vs_all_pct": 0.0
+      }
+    ],
+    "top_25_gain": [
+      {
+        "feature": "duration_min_std",
+        "gain": 3119700.5514,
+        "gain_share_pct": 25.0551
+      },
+      {
+        "feature": "duration_min",
+        "gain": 2797210.564,
+        "gain_share_pct": 22.4651
+      },
+      {
+        "feature": "trip_distance",
+        "gain": 2301451.3937,
+        "gain_share_pct": 18.4835
+      },
+      {
+        "feature": "passenger_count_missing",
+        "gain": 954298.2437,
+        "gain_share_pct": 7.6642
+      },
+      {
+        "feature": "weekday",
+        "gain": 617648.9056,
+        "gain_share_pct": 4.9605
+      },
+      {
+        "feature": "is_airport_trip",
+        "gain": 475347.115,
+        "gain_share_pct": 3.8176
+      },
+      {
+        "feature": "VendorID",
+        "gain": 467539.5616,
+        "gain_share_pct": 3.7549
+      },
+      {
+        "feature": "temperature_2m",
+        "gain": 338060.6027,
+        "gain_share_pct": 2.7151
+      },
+      {
+        "feature": "relative_humidity_2m",
+        "gain": 277236.2772,
+        "gain_share_pct": 2.2266
+      },
+      {
+        "feature": "rate_5",
+        "gain": 245079.9272,
+        "gain_share_pct": 1.9683
+      },
+      {
+        "feature": "wind_speed_10m",
+        "gain": 201484.4396,
+        "gain_share_pct": 1.6182
+      },
+      {
+        "feature": "RatecodeID",
+        "gain": 116676.1652,
+        "gain_share_pct": 0.9371
+      },
+      {
+        "feature": "pickup_hour_of_day",
+        "gain": 104713.2748,
+        "gain_share_pct": 0.841
+      },
+      {
+        "feature": "rate_2",
+        "gain": 73241.396,
+        "gain_share_pct": 0.5882
+      },
+      {
+        "feature": "is_holiday",
+        "gain": 45820.8429,
+        "gain_share_pct": 0.368
+      },
+      {
+        "feature": "wind_speed_10m_std",
+        "gain": 39918.6484,
+        "gain_share_pct": 0.3206
+      },
+      {
+        "feature": "PU_Manhattan",
+        "gain": 36638.7379,
+        "gain_share_pct": 0.2943
+      },
+      {
+        "feature": "pickup_hour_cos",
+        "gain": 32744.2924,
+        "gain_share_pct": 0.263
+      },
+      {
+        "feature": "weather_code",
+        "gain": 31030.8055,
+        "gain_share_pct": 0.2492
+      },
+      {
+        "feature": "temperature_2m_std",
+        "gain": 29976.6739,
+        "gain_share_pct": 0.2408
+      },
+      {
+        "feature": "PULocationID",
+        "gain": 23014.3344,
+        "gain_share_pct": 0.1848
+      },
+      {
+        "feature": "pickup_hour_sin",
+        "gain": 22199.7691,
+        "gain_share_pct": 0.1783
+      },
+      {
+        "feature": "DOLocationID",
+        "gain": 16965.3552,
+        "gain_share_pct": 0.1363
+      },
+      {
+        "feature": "relative_humidity_2m_std",
+        "gain": 10777.098,
+        "gain_share_pct": 0.0866
+      },
+      {
+        "feature": "DO_Manhattan",
+        "gain": 9239.6377,
+        "gain_share_pct": 0.0742
+      }
+    ],
+    "top_20_permutation_val_50k": [
+      {
+        "feature": "passenger_count_missing",
+        "perm_importance_log_rmse": 0.246391,
+        "perm_std": 0.000802
+      },
+      {
+        "feature": "trip_distance",
+        "perm_importance_log_rmse": 0.206737,
+        "perm_std": 0.001894
+      },
+      {
+        "feature": "weekday",
+        "perm_importance_log_rmse": 0.117188,
+        "perm_std": 0.0022
+      },
+      {
+        "feature": "VendorID",
+        "perm_importance_log_rmse": 0.107617,
+        "perm_std": 0.001173
+      },
+      {
+        "feature": "duration_min",
+        "perm_importance_log_rmse": 0.104016,
+        "perm_std": 0.000601
+      },
+      {
+        "feature": "duration_min_std",
+        "perm_importance_log_rmse": 0.09989,
+        "perm_std": 0.000535
+      },
+      {
+        "feature": "relative_humidity_2m",
+        "perm_importance_log_rmse": 0.060237,
+        "perm_std": 0.001307
+      },
+      {
+        "feature": "rate_2",
+        "perm_importance_log_rmse": 0.054201,
+        "perm_std": 0.000988
+      },
+      {
+        "feature": "temperature_2m",
+        "perm_importance_log_rmse": 0.052811,
+        "perm_std": 0.000245
+      },
+      {
+        "feature": "RatecodeID",
+        "perm_importance_log_rmse": 0.043841,
+        "perm_std": 0.00018
+      },
+      {
+        "feature": "wind_speed_10m",
+        "perm_importance_log_rmse": 0.026067,
+        "perm_std": 0.000455
+      },
+      {
+        "feature": "is_airport_trip",
+        "perm_importance_log_rmse": 0.022338,
+        "perm_std": 0.001206
+      },
+      {
+        "feature": "rate_5",
+        "perm_importance_log_rmse": 0.016036,
+        "perm_std": 0.000591
+      },
+      {
+        "feature": "pickup_hour_of_day",
+        "perm_importance_log_rmse": 0.013612,
+        "perm_std": 0.000437
+      },
+      {
+        "feature": "rate_1",
+        "perm_importance_log_rmse": 0.007435,
+        "perm_std": 7.8e-05
+      },
+      {
+        "feature": "pickup_hour_cos",
+        "perm_importance_log_rmse": 0.006994,
+        "perm_std": 0.000239
+      },
+      {
+        "feature": "is_holiday",
+        "perm_importance_log_rmse": 0.006662,
+        "perm_std": 8.4e-05
+      },
+      {
+        "feature": "pickup_hour_sin",
+        "perm_importance_log_rmse": 0.005977,
+        "perm_std": 0.000115
+      },
+      {
+        "feature": "weather_code",
+        "perm_importance_log_rmse": 0.005147,
+        "perm_std": 0.000214
+      },
+      {
+        "feature": "PU_Manhattan",
+        "perm_importance_log_rmse": 0.004095,
+        "perm_std": 0.000209
+      }
+    ]
+  },
+  "models": [
+    {
+      "key": "mean_predictor",
+      "name": "Mean Predictor (Reference Floor)",
+      "target_space": "raw_usd",
+      "fit_seconds": 0.01,
+      "train": {
+        "rmse": 17.5441,
+        "mae": 11.7028,
+        "r2": -0.0,
+        "n_rows": 2621551,
+        "neg_predictions": 0
+      },
+      "val": {
+        "rmse": 17.6605,
+        "mae": 11.7646,
+        "r2": -0.0,
+        "n_rows": 291030,
+        "neg_predictions": 0
+      },
+      "test": {
+        "rmse": 17.6338,
+        "mae": 11.7166,
+        "r2": -0.0,
+        "n_rows": 728475,
+        "neg_predictions": 0
+      },
+      "overfit_gap_rmse": 0.0897,
+      "notes": "Always predicts train_sub mean ($19.55)"
+    },
+    {
+      "key": "ridge_linear",
+      "name": "Ridge Regression (Linear Baseline)",
+      "target_space": "raw_usd",
+      "fit_seconds": 0.98,
+      "train": {
+        "rmse": 6.7786,
+        "mae": 3.5597,
+        "r2": 0.8507,
+        "n_rows": 2621551,
+        "neg_predictions": 160
+      },
+      "val": {
+        "rmse": 6.7502,
+        "mae": 3.5654,
+        "r2": 0.8539,
+        "n_rows": 291030,
+        "neg_predictions": 21
+      },
+      "test": {
+        "rmse": 6.8632,
+        "mae": 3.5688,
+        "r2": 0.8485,
+        "n_rows": 728475,
+        "neg_predictions": 31
+      },
+      "overfit_gap_rmse": 0.0846,
+      "notes": "Linear model; misses flat airport fares and piecewise meter interactions"
+    },
+    {
+      "key": "lgbm_raw_target",
+      "name": "LightGBM (Fixed, Raw USD Target)",
+      "target_space": "raw_usd",
+      "fit_seconds": 22.26,
+      "train": {
+        "rmse": 3.735,
+        "mae": 1.3527,
+        "r2": 0.9547,
+        "n_rows": 2621551,
+        "neg_predictions": 856
+      },
+      "val": {
+        "rmse": 3.9832,
+        "mae": 1.383,
+        "r2": 0.9491,
+        "n_rows": 291030,
+        "neg_predictions": 102
+      },
+      "test": {
+        "rmse": 4.1173,
+        "mae": 1.3814,
+        "r2": 0.9455,
+        "n_rows": 728475,
+        "neg_predictions": 265
+      },
+      "overfit_gap_rmse": 0.3823,
+      "notes": "Direct L2 loss in USD without log1p target transform"
+    },
+    {
+      "key": "lgbm_log_fixed",
+      "name": "LightGBM (Fixed, Log Target)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 23.5,
+      "train": {
+        "rmse": 4.2087,
+        "mae": 1.3736,
+        "r2": 0.9425,
+        "n_rows": 2621551,
+        "neg_predictions": 11
+      },
+      "val": {
+        "rmse": 4.2116,
+        "mae": 1.394,
+        "r2": 0.9431,
+        "n_rows": 291030,
+        "neg_predictions": 0
+      },
+      "test": {
+        "rmse": 4.3826,
+        "mae": 1.3917,
+        "r2": 0.9382,
+        "n_rows": 728475,
+        "neg_predictions": 1
+      },
+      "overfit_gap_rmse": 0.1739,
+      "notes": "Same hyperparams as raw-target LGBM, trained on log1p(fare)"
+    },
+    {
+      "key": "lgbm_tuned_es",
+      "name": "LightGBM (Tuned + Early Stop, 2000 trees)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 116.85,
+      "train": {
+        "rmse": 3.7586,
+        "mae": 1.2028,
+        "r2": 0.9541,
+        "n_rows": 2621551,
+        "neg_predictions": 8
+      },
+      "val": {
+        "rmse": 3.9909,
+        "mae": 1.2771,
+        "r2": 0.9489,
+        "n_rows": 291030,
+        "neg_predictions": 0
+      },
+      "test": {
+        "rmse": 4.1578,
+        "mae": 1.2774,
+        "r2": 0.9444,
+        "n_rows": 728475,
+        "neg_predictions": 2
+      },
+      "overfit_gap_rmse": 0.3992,
+      "notes": "Early stopped at iteration 2000"
+    },
+    {
+      "key": "hist_gb",
+      "name": "HistGradientBoostingRegressor (sklearn)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 59.67,
+      "train": {
+        "rmse": 4.2438,
+        "mae": 1.3656,
+        "r2": 0.9415,
+        "n_rows": 2621551,
+        "neg_predictions": 0
+      },
+      "val": {
+        "rmse": 4.2376,
+        "mae": 1.3856,
+        "r2": 0.9424,
+        "n_rows": 291030,
+        "neg_predictions": 1
+      },
+      "test": {
+        "rmse": 4.4223,
+        "mae": 1.3842,
+        "r2": 0.9371,
+        "n_rows": 728475,
+        "neg_predictions": 0
+      },
+      "overfit_gap_rmse": 0.1785,
+      "notes": "Stopped at 500 iterations"
+    },
+    {
+      "key": "xgboost_hist",
+      "name": "XGBoost Hist (Early Stop, 1199 trees)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 171.94,
+      "train": {
+        "rmse": 3.818,
+        "mae": 1.2299,
+        "r2": 0.9526,
+        "n_rows": 2621551,
+        "neg_predictions": 20
+      },
+      "val": {
+        "rmse": 4.085,
+        "mae": 1.2947,
+        "r2": 0.9465,
+        "n_rows": 291030,
+        "neg_predictions": 0
+      },
+      "test": {
+        "rmse": 4.2755,
+        "mae": 1.2962,
+        "r2": 0.9412,
+        "n_rows": 728475,
+        "neg_predictions": 3
+      },
+      "overfit_gap_rmse": 0.4575,
+      "notes": "Early stopped at iteration 1199"
+    },
+    {
+      "key": "random_forest",
+      "name": "Random Forest (60 trees, depth 22)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 158.84,
+      "train": {
+        "rmse": 3.3838,
+        "mae": 1.0253,
+        "r2": 0.9628,
+        "n_rows": 2621551,
+        "neg_predictions": 0
+      },
+      "val": {
+        "rmse": 3.8099,
+        "mae": 1.2161,
+        "r2": 0.9535,
+        "n_rows": 291030,
+        "neg_predictions": 0
+      },
+      "test": {
+        "rmse": 3.8918,
+        "mae": 1.2149,
+        "r2": 0.9513,
+        "n_rows": 728475,
+        "neg_predictions": 0
+      },
+      "overfit_gap_rmse": 0.508,
+      "notes": "max_samples=0.50, min_samples_leaf=5 for RAM efficiency on 2.62M rows"
+    },
+    {
+      "key": "flaml_automl",
+      "name": "FLAML AutoML (5 min, chose lgbm)",
+      "target_space": "log1p_usd",
+      "fit_seconds": 299.98,
+      "train": {
+        "rmse": 4.4707,
+        "mae": 1.4519,
+        "r2": 0.9351,
+        "n_rows": 2621551,
+        "neg_predictions": 6
+      },
+      "val": {
+        "rmse": 4.4894,
+        "mae": 1.48,
+        "r2": 0.9354,
+        "n_rows": 291030,
+        "neg_predictions": 1
+      },
+      "test": {
+        "rmse": 4.6978,
+        "mae": 1.4729,
+        "r2": 0.929,
+        "n_rows": 728475,
+        "neg_predictions": 2
+      },
+      "overfit_gap_rmse": 0.2271,
+      "notes": "Best estimator: lgbm; best config: {'n_estimators': 7613, 'num_leaves': 14, 'min_child_samples': 9, 'learning_rate': np.float64(0.13023342102949848), 'log_max_bin': 6, 'colsample_bytree': np.float64(0.9811221802191923), 'reg_alpha': np.float64(0.0016228336358645795), 'reg_lambda': np.float64(2.1493460892877954)}"
+    }
+  ],
+  "winner": {
+    "key": "random_forest",
+    "name": "Random Forest (60 trees, depth 22)",
+    "selection_rule": "Lowest Validation RMSE (USD); test set untouched during selection",
+    "train": {
+      "rmse": 3.3838,
+      "mae": 1.0253,
+      "r2": 0.9628,
+      "n_rows": 2621551,
+      "neg_predictions": 0
+    },
+    "val": {
+      "rmse": 3.8099,
+      "mae": 1.2161,
+      "r2": 0.9535,
+      "n_rows": 291030,
+      "neg_predictions": 0
+    },
+    "test": {
+      "rmse": 3.8918,
+      "mae": 1.2149,
+      "r2": 0.9513,
+      "n_rows": 728475,
+      "neg_predictions": 0
+    },
+    "overfit_gap_rmse": 0.508
+  },
+  "verification": {
+    "sanity_checks": {
+      "n_test_rows": 728475,
+      "nan_predictions": 0,
+      "inf_predictions": 0,
+      "negative_predictions": 0,
+      "actual_min_usd": 0.01,
+      "actual_median_usd": 14.2,
+      "actual_mean_usd": 19.54,
+      "actual_p95_usd": 59.0,
+      "actual_max_usd": 658.9,
+      "pred_min_usd": 0.74,
+      "pred_median_usd": 13.87,
+      "pred_mean_usd": 19.24,
+      "pred_p95_usd": 57.49,
+      "pred_max_usd": 473.26,
+      "residual_mean_usd": -0.2921,
+      "residual_p05_usd": -3.15,
+      "residual_p50_usd": 0.0,
+      "residual_p95_usd": 2.35,
+      "pct_within_1_usd": 77.63,
+      "pct_within_2_usd": 87.05,
+      "pct_within_5_usd": 95.05
+    },
+    "segment_errors": {
+      "ratecode_label": [
+        {
+          "segment": "1 - Standard rate",
+          "n_rows": 554147,
+          "share_pct": 76.07,
+          "mean_actual_usd": 16.82,
+          "mean_pred_usd": 16.81,
+          "rmse": 0.852,
+          "mae": 0.4308,
+          "r2": 0.9951
+        },
+        {
+          "segment": "99 - Unknown/Missing",
+          "n_rows": 145923,
+          "share_pct": 20.03,
+          "mean_actual_usd": 19.15,
+          "mean_pred_usd": 17.94,
+          "rmse": 6.5268,
+          "mae": 3.7861,
+          "r2": 0.8044
+        },
+        {
+          "segment": "2 - JFK flat fare",
+          "n_rows": 19151,
+          "share_pct": 2.63,
+          "mean_actual_usd": 70.0,
+          "mean_pred_usd": 69.86,
+          "rmse": 1.7532,
+          "mae": 0.1598,
+          "r2": -659.0667
+        },
+        {
+          "segment": "5 - Negotiated fare",
+          "n_rows": 4950,
+          "share_pct": 0.68,
+          "mean_actual_usd": 75.46,
+          "mean_pred_usd": 71.65,
+          "rmse": 26.349,
+          "mae": 12.5578,
+          "r2": 0.4952
+        },
+        {
+          "segment": "3 - Newark",
+          "n_rows": 2416,
+          "share_pct": 0.33,
+          "mean_actual_usd": 77.29,
+          "mean_pred_usd": 76.82,
+          "rmse": 4.1075,
+          "mae": 2.0296,
+          "r2": 0.9771
+        },
+        {
+          "segment": "4 - Nassau/Westchester",
+          "n_rows": 1888,
+          "share_pct": 0.26,
+          "mean_actual_usd": 113.85,
+          "mean_pred_usd": 110.69,
+          "rmse": 21.5736,
+          "mae": 12.5193,
+          "r2": 0.9136
+        }
+      ],
+      "airport_label": [
+        {
+          "segment": "Non-airport trip",
+          "n_rows": 664107,
+          "share_pct": 91.16,
+          "mean_actual_usd": 15.86,
+          "mean_pred_usd": 15.56,
+          "rmse": 3.7448,
+          "mae": 1.1877,
+          "r2": 0.8911
+        },
+        {
+          "segment": "Airport trip",
+          "n_rows": 64368,
+          "share_pct": 8.84,
+          "mean_actual_usd": 57.44,
+          "mean_pred_usd": 57.22,
+          "rmse": 5.1699,
+          "mae": 1.4947,
+          "r2": 0.9565
+        }
+      ],
+      "distance_band": [
+        {
+          "segment": "1-2 mi",
+          "n_rows": 223482,
+          "share_pct": 30.68,
+          "mean_actual_usd": 12.49,
+          "mean_pred_usd": 12.34,
+          "rmse": 2.044,
+          "mae": 0.7115,
+          "r2": 0.8188
+        },
+        {
+          "segment": "2-5 mi",
+          "n_rows": 202823,
+          "share_pct": 27.84,
+          "mean_actual_usd": 18.95,
+          "mean_pred_usd": 18.58,
+          "rmse": 3.4985,
+          "mae": 1.443,
+          "r2": 0.8033
+        },
+        {
+          "segment": "0-1 mi",
+          "n_rows": 164268,
+          "share_pct": 22.55,
+          "mean_actual_usd": 8.88,
+          "mean_pred_usd": 8.7,
+          "rmse": 3.7404,
+          "mae": 0.6123,
+          "r2": 0.7818
+        },
+        {
+          "segment": "5-10 mi",
+          "n_rows": 78186,
+          "share_pct": 10.73,
+          "mean_actual_usd": 31.71,
+          "mean_pred_usd": 31.13,
+          "rmse": 5.3936,
+          "mae": 2.3538,
+          "r2": 0.8322
+        },
+        {
+          "segment": "10-20 mi",
+          "n_rows": 53292,
+          "share_pct": 7.32,
+          "mean_actual_usd": 57.77,
+          "mean_pred_usd": 57.37,
+          "rmse": 5.3502,
+          "mae": 2.0845,
+          "r2": 0.9135
+        },
+        {
+          "segment": "20-100 mi",
+          "n_rows": 6424,
+          "share_pct": 0.88,
+          "mean_actual_usd": 90.27,
+          "mean_pred_usd": 88.98,
+          "rmse": 15.378,
+          "mae": 5.8557,
+          "r2": 0.9024
+        }
+      ],
+      "PU_Borough": [
+        {
+          "segment": "Manhattan",
+          "n_rows": 631047,
+          "share_pct": 86.63,
+          "mean_actual_usd": 16.04,
+          "mean_pred_usd": 15.78,
+          "rmse": 3.2595,
+          "mae": 1.0345,
+          "r2": 0.9279
+        },
+        {
+          "segment": "Queens",
+          "n_rows": 66223,
+          "share_pct": 9.09,
+          "mean_actual_usd": 50.3,
+          "mean_pred_usd": 50.03,
+          "rmse": 5.8731,
+          "mae": 1.8211,
+          "r2": 0.9552
+        },
+        {
+          "segment": "Brooklyn",
+          "n_rows": 23884,
+          "share_pct": 3.28,
+          "mean_actual_usd": 23.7,
+          "mean_pred_usd": 22.53,
+          "rmse": 7.4826,
+          "mae": 3.5929,
+          "r2": 0.8193
+        },
+        {
+          "segment": "Bronx",
+          "n_rows": 5885,
+          "share_pct": 0.81,
+          "mean_actual_usd": 28.75,
+          "mean_pred_usd": 28.65,
+          "rmse": 6.6008,
+          "mae": 3.1503,
+          "r2": 0.866
+        },
+        {
+          "segment": "Unknown",
+          "n_rows": 1352,
+          "share_pct": 0.19,
+          "mean_actual_usd": 29.39,
+          "mean_pred_usd": 27.15,
+          "rmse": 16.2414,
+          "mae": 4.1342,
+          "r2": 0.7664
+        },
+        {
+          "segment": "Staten Island",
+          "n_rows": 45,
+          "share_pct": 0.01,
+          "mean_actual_usd": 20.57,
+          "mean_pred_usd": 16.88,
+          "rmse": 32.5419,
+          "mae": 11.4794,
+          "r2": 0.0416
+        },
+        {
+          "segment": "EWR",
+          "n_rows": 39,
+          "share_pct": 0.01,
+          "mean_actual_usd": 90.41,
+          "mean_pred_usd": 71.98,
+          "rmse": 34.7142,
+          "mae": 28.6209,
+          "r2": 0.0559
+        }
+      ],
+      "missing_block_label": [
+        {
+          "segment": "Complete TLC record",
+          "n_rows": 603945,
+          "share_pct": 82.91,
+          "mean_actual_usd": 20.2,
+          "mean_pred_usd": 20.14,
+          "rmse": 2.9784,
+          "mae": 0.6566,
+          "r2": 0.9737
+        },
+        {
+          "segment": "Incomplete TLC block (payment_type=0)",
+          "n_rows": 124530,
+          "share_pct": 17.09,
+          "mean_actual_usd": 16.29,
+          "mean_pred_usd": 14.92,
+          "rmse": 6.7512,
+          "mae": 3.9224,
+          "r2": 0.737
+        }
+      ]
+    },
+    "temporal_generalization": {
+      "train_period": "2025-11-01 to 2025-11-20",
+      "val_period": "2025-11-21 to 2025-11-23",
+      "test_period": "2025-11-24 to 2025-11-30 (Thanksgiving week)",
+      "n_train": 2561862,
+      "n_val": 396522,
+      "n_test": 682672,
+      "model_family": "Random Forest (60 trees, depth 22)",
+      "temporal_test": {
+        "rmse": 4.1894,
+        "mae": 1.3102,
+        "r2": 0.9464,
+        "n_rows": 682672,
+        "neg_predictions": 0
+      },
+      "random_split_test_rmse": 3.8918,
+      "delta_rmse_usd": 0.2976,
+      "delta_pct": 7.65
+    }
+  },
+  "direct_llm_prediction": {
+    "n_trips": 30,
+    "random_seed": 2026,
+    "final_trained_pipeline": {
+      "model_name": "Random Forest (60 trees, depth 22)",
+      "rmse": 0.995,
+      "mae": 0.609,
+      "r2": 0.9972,
+      "n_rows": 30,
+      "neg_predictions": 0
+    },
+    "ridge_linear_baseline": {
+      "rmse": 4.5227,
+      "mae": 2.9967,
+      "r2": 0.9414,
+      "n_rows": 30,
+      "neg_predictions": 0
+    },
+    "claude_direct": null,
+    "gpt_direct": null,
+    "train_context_rows": 50,
+    "train_context_ratecode_counts": {
+      "1": 32,
+      "2": 4,
+      "3": 2,
+      "4": 2,
+      "5": 2,
+      "99": 8
+    }
+  },
+  "dataset_awareness": {
+    "n_masked_rows": 5,
+    "masked_columns": [
+      "fare_amount",
+      "tip_amount",
+      "total_amount"
+    ],
+    "total_masked_values": 15,
+    "claude_result": null,
+    "gpt_result": null,
+    "random_seed": 333
+  }
+}

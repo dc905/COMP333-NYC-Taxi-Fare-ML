@@ -1,0 +1,1040 @@
+{
+  "elapsed_seconds": 35.19,
+  "integration": {
+    "raw_rows": 4181444,
+    "out_of_month_removed": 24,
+    "integrated_rows": 4181420,
+    "integrated_columns": 40,
+    "weather_rows": 720,
+    "holiday_rows": 11,
+    "zone_rows": 265
+  },
+  "cleaning": {
+    "rows_in": 4181420,
+    "rows_out": 3641056,
+    "rows_removed": 540364,
+    "pct_removed": 12.923,
+    "fare_le_0": 397555,
+    "dist_le_0": 109420,
+    "dist_gt_100": 223,
+    "dur_le_0": 62120,
+    "dur_gt_180": 1735,
+    "speed_gt_80": 63291
+  },
+  "outputs": {
+    "parquet_file": "data/etl_trips_clean.parquet",
+    "parquet_size_mb": 118.2,
+    "sqlite_file": "data/nyc_taxi_etl.db",
+    "sqlite_size_mb": 11.3,
+    "sqlite_tables": {
+      "agg_borough_metrics": 13,
+      "agg_daily_metrics": 30,
+      "agg_hourly_metrics": 48,
+      "agg_ratecode_metrics": 7,
+      "agg_weather_metrics": 5,
+      "dim_holidays": 11,
+      "dim_weather": 720,
+      "dim_zones": 265,
+      "fact_trips_sample": 100000
+    }
+  },
+  "eda_aggregates": {
+    "hourly": [
+      {
+        "pickup_hour_of_day": 0,
+        "is_weekend": 0,
+        "trip_count": 41624,
+        "mean_fare": 21.0176,
+        "median_fare": 13.67,
+        "mean_distance": 4.8143,
+        "mean_duration": 15.113699913024902
+      },
+      {
+        "pickup_hour_of_day": 0,
+        "is_weekend": 1,
+        "trip_count": 66315,
+        "mean_fare": 17.9372,
+        "median_fare": 14.2,
+        "mean_distance": 3.3427,
+        "mean_duration": 16.278799057006836
+      },
+      {
+        "pickup_hour_of_day": 1,
+        "is_weekend": 0,
+        "trip_count": 21140,
+        "mean_fare": 18.8878,
+        "median_fare": 12.8,
+        "mean_distance": 4.4025,
+        "mean_duration": 13.617400169372559
+      },
+      {
+        "pickup_hour_of_day": 1,
+        "is_weekend": 1,
+        "trip_count": 54356,
+        "mean_fare": 16.8245,
+        "median_fare": 13.5,
+        "mean_distance": 3.1747,
+        "mean_duration": 14.578700065612793
+      },
+      {
+        "pickup_hour_of_day": 2,
+        "is_weekend": 0,
+        "trip_count": 12461,
+        "mean_fare": 17.9176,
+        "median_fare": 12.8,
+        "mean_distance": 4.3381,
+        "mean_duration": 13.38949966430664
+      },
+      {
+        "pickup_hour_of_day": 2,
+        "is_weekend": 1,
+        "trip_count": 35467,
+        "mean_fare": 15.792,
+        "median_fare": 12.8,
+        "mean_distance": 3.2142,
+        "mean_duration": 13.805899620056152
+      },
+      {
+        "pickup_hour_of_day": 3,
+        "is_weekend": 0,
+        "trip_count": 8805,
+        "mean_fare": 19.4352,
+        "median_fare": 12.8,
+        "mean_distance": 4.918,
+        "mean_duration": 14.57800006866455
+      },
+      {
+        "pickup_hour_of_day": 3,
+        "is_weekend": 1,
+        "trip_count": 25549,
+        "mean_fare": 15.7977,
+        "median_fare": 12.1,
+        "mean_distance": 3.6336,
+        "mean_duration": 13.846699714660645
+      },
+      {
+        "pickup_hour_of_day": 4,
+        "is_weekend": 0,
+        "trip_count": 11186,
+        "mean_fare": 25.0862,
+        "median_fare": 17.035,
+        "mean_distance": 6.4382,
+        "mean_duration": 18.002599716186523
+      },
+      {
+        "pickup_hour_of_day": 4,
+        "is_weekend": 1,
+        "trip_count": 18710,
+        "mean_fare": 19.1399,
+        "median_fare": 14.25,
+        "mean_distance": 4.3542,
+        "mean_duration": 14.48799991607666
+      },
+      {
+        "pickup_hour_of_day": 5,
+        "is_weekend": 0,
+        "trip_count": 19273,
+        "mean_fare": 25.4031,
+        "median_fare": 15.9,
+        "mean_distance": 6.4569,
+        "mean_duration": 20.417999267578125
+      },
+      {
+        "pickup_hour_of_day": 5,
+        "is_weekend": 1,
+        "trip_count": 10400,
+        "mean_fare": 24.2295,
+        "median_fare": 17.7,
+        "mean_distance": 5.6242,
+        "mean_duration": 16.13949966430664
+      },
+      {
+        "pickup_hour_of_day": 6,
+        "is_weekend": 0,
+        "trip_count": 43759,
+        "mean_fare": 22.13,
+        "median_fare": 13.5,
+        "mean_distance": 5.2823,
+        "mean_duration": 21.101699829101562
+      },
+      {
+        "pickup_hour_of_day": 6,
+        "is_weekend": 1,
+        "trip_count": 12846,
+        "mean_fare": 23.619,
+        "median_fare": 16.4,
+        "mean_distance": 5.6991,
+        "mean_duration": 16.11210060119629
+      },
+      {
+        "pickup_hour_of_day": 7,
+        "is_weekend": 0,
+        "trip_count": 86939,
+        "mean_fare": 18.7956,
+        "median_fare": 12.8,
+        "mean_distance": 3.8098,
+        "mean_duration": 19.248899459838867
+      },
+      {
+        "pickup_hour_of_day": 7,
+        "is_weekend": 1,
+        "trip_count": 17490,
+        "mean_fare": 21.9883,
+        "median_fare": 14.2,
+        "mean_distance": 5.1136,
+        "mean_duration": 15.661700248718262
+      },
+      {
+        "pickup_hour_of_day": 8,
+        "is_weekend": 0,
+        "trip_count": 110722,
+        "mean_fare": 18.5142,
+        "median_fare": 13.5,
+        "mean_distance": 3.3362,
+        "mean_duration": 19.246299743652344
+      },
+      {
+        "pickup_hour_of_day": 8,
+        "is_weekend": 1,
+        "trip_count": 26261,
+        "mean_fare": 19.8329,
+        "median_fare": 12.8,
+        "mean_distance": 4.3412,
+        "mean_duration": 14.997200012207031
+      },
+      {
+        "pickup_hour_of_day": 9,
+        "is_weekend": 0,
+        "trip_count": 112421,
+        "mean_fare": 19.0248,
+        "median_fare": 14.2,
+        "mean_distance": 3.264,
+        "mean_duration": 19.421199798583984
+      },
+      {
+        "pickup_hour_of_day": 9,
+        "is_weekend": 1,
+        "trip_count": 39466,
+        "mean_fare": 18.1578,
+        "median_fare": 12.1,
+        "mean_distance": 3.6879,
+        "mean_duration": 14.160699844360352
+      },
+      {
+        "pickup_hour_of_day": 10,
+        "is_weekend": 0,
+        "trip_count": 114063,
+        "mean_fare": 19.795,
+        "median_fare": 14.9,
+        "mean_distance": 3.307,
+        "mean_duration": 20.080699920654297
+      },
+      {
+        "pickup_hour_of_day": 10,
+        "is_weekend": 1,
+        "trip_count": 52181,
+        "mean_fare": 17.3188,
+        "median_fare": 12.1,
+        "mean_distance": 3.3522,
+        "mean_duration": 14.154399871826172
+      },
+      {
+        "pickup_hour_of_day": 11,
+        "is_weekend": 0,
+        "trip_count": 120124,
+        "mean_fare": 19.9262,
+        "median_fare": 14.9,
+        "mean_distance": 3.2348,
+        "mean_duration": 20.427099227905273
+      },
+      {
+        "pickup_hour_of_day": 11,
+        "is_weekend": 1,
+        "trip_count": 60180,
+        "mean_fare": 17.3883,
+        "median_fare": 12.8,
+        "mean_distance": 3.1672,
+        "mean_duration": 14.79010009765625
+      },
+      {
+        "pickup_hour_of_day": 12,
+        "is_weekend": 0,
+        "trip_count": 128871,
+        "mean_fare": 20.3351,
+        "median_fare": 14.9,
+        "mean_distance": 3.3453,
+        "mean_duration": 20.54010009765625
+      },
+      {
+        "pickup_hour_of_day": 12,
+        "is_weekend": 1,
+        "trip_count": 67276,
+        "mean_fare": 18.21,
+        "median_fare": 13.5,
+        "mean_distance": 3.2195,
+        "mean_duration": 15.71090030670166
+      },
+      {
+        "pickup_hour_of_day": 13,
+        "is_weekend": 0,
+        "trip_count": 133156,
+        "mean_fare": 20.8575,
+        "median_fare": 14.9,
+        "mean_distance": 3.4635,
+        "mean_duration": 21.0408992767334
+      },
+      {
+        "pickup_hour_of_day": 13,
+        "is_weekend": 1,
+        "trip_count": 71869,
+        "mean_fare": 19.1865,
+        "median_fare": 14.2,
+        "mean_distance": 3.3529,
+        "mean_duration": 17.087299346923828
+      },
+      {
+        "pickup_hour_of_day": 14,
+        "is_weekend": 0,
+        "trip_count": 144673,
+        "mean_fare": 21.2966,
+        "median_fare": 14.9,
+        "mean_distance": 3.5403,
+        "mean_duration": 22.042699813842773
+      },
+      {
+        "pickup_hour_of_day": 14,
+        "is_weekend": 1,
+        "trip_count": 73756,
+        "mean_fare": 20.3636,
+        "median_fare": 14.2,
+        "mean_distance": 3.5131,
+        "mean_duration": 18.26420021057129
+      },
+      {
+        "pickup_hour_of_day": 15,
+        "is_weekend": 0,
+        "trip_count": 153635,
+        "mean_fare": 20.8971,
+        "median_fare": 14.9,
+        "mean_distance": 3.391,
+        "mean_duration": 22.129600524902344
+      },
+      {
+        "pickup_hour_of_day": 15,
+        "is_weekend": 1,
+        "trip_count": 75359,
+        "mean_fare": 20.9866,
+        "median_fare": 14.9,
+        "mean_distance": 3.531,
+        "mean_duration": 18.993499755859375
+      },
+      {
+        "pickup_hour_of_day": 16,
+        "is_weekend": 0,
+        "trip_count": 146372,
+        "mean_fare": 21.5514,
+        "median_fare": 14.9,
+        "mean_distance": 3.4983,
+        "mean_duration": 22.587799072265625
+      },
+      {
+        "pickup_hour_of_day": 16,
+        "is_weekend": 1,
+        "trip_count": 77400,
+        "mean_fare": 21.2921,
+        "median_fare": 14.9,
+        "mean_distance": 3.5381,
+        "mean_duration": 19.876300811767578
+      },
+      {
+        "pickup_hour_of_day": 17,
+        "is_weekend": 0,
+        "trip_count": 160068,
+        "mean_fare": 19.6352,
+        "median_fare": 14.2,
+        "mean_distance": 3.0209,
+        "mean_duration": 20.462400436401367
+      },
+      {
+        "pickup_hour_of_day": 17,
+        "is_weekend": 1,
+        "trip_count": 77876,
+        "mean_fare": 20.7635,
+        "median_fare": 15.34,
+        "mean_distance": 3.3987,
+        "mean_duration": 19.70989990234375
+      },
+      {
+        "pickup_hour_of_day": 18,
+        "is_weekend": 0,
+        "trip_count": 165325,
+        "mean_fare": 18.3166,
+        "median_fare": 13.5,
+        "mean_distance": 2.8825,
+        "mean_duration": 17.864500045776367
+      },
+      {
+        "pickup_hour_of_day": 18,
+        "is_weekend": 1,
+        "trip_count": 77265,
+        "mean_fare": 20.0588,
+        "median_fare": 14.9,
+        "mean_distance": 3.3551,
+        "mean_duration": 18.763599395751953
+      },
+      {
+        "pickup_hour_of_day": 19,
+        "is_weekend": 0,
+        "trip_count": 148346,
+        "mean_fare": 18.3655,
+        "median_fare": 13.5,
+        "mean_distance": 3.1695,
+        "mean_duration": 16.674699783325195
+      },
+      {
+        "pickup_hour_of_day": 19,
+        "is_weekend": 1,
+        "trip_count": 69855,
+        "mean_fare": 19.8402,
+        "median_fare": 14.36,
+        "mean_distance": 3.491,
+        "mean_duration": 18.13949966430664
+      },
+      {
+        "pickup_hour_of_day": 20,
+        "is_weekend": 0,
+        "trip_count": 144567,
+        "mean_fare": 18.0624,
+        "median_fare": 13.5,
+        "mean_distance": 3.4314,
+        "mean_duration": 16.045499801635742
+      },
+      {
+        "pickup_hour_of_day": 20,
+        "is_weekend": 1,
+        "trip_count": 61781,
+        "mean_fare": 19.8984,
+        "median_fare": 14.21,
+        "mean_distance": 3.6811,
+        "mean_duration": 17.438199996948242
+      },
+      {
+        "pickup_hour_of_day": 21,
+        "is_weekend": 0,
+        "trip_count": 150194,
+        "mean_fare": 18.0059,
+        "median_fare": 13.5,
+        "mean_distance": 3.3786,
+        "mean_duration": 15.581899642944336
+      },
+      {
+        "pickup_hour_of_day": 21,
+        "is_weekend": 1,
+        "trip_count": 58905,
+        "mean_fare": 19.8482,
+        "median_fare": 14.9,
+        "mean_distance": 3.7418,
+        "mean_duration": 16.7012996673584
+      },
+      {
+        "pickup_hour_of_day": 22,
+        "is_weekend": 0,
+        "trip_count": 132054,
+        "mean_fare": 18.5824,
+        "median_fare": 14.2,
+        "mean_distance": 3.5499,
+        "mean_duration": 16.006099700927734
+      },
+      {
+        "pickup_hour_of_day": 22,
+        "is_weekend": 1,
+        "trip_count": 57458,
+        "mean_fare": 20.3654,
+        "median_fare": 14.9,
+        "mean_distance": 3.9644,
+        "mean_duration": 17.14419937133789
+      },
+      {
+        "pickup_hour_of_day": 23,
+        "is_weekend": 0,
+        "trip_count": 92611,
+        "mean_fare": 18.9101,
+        "median_fare": 13.5,
+        "mean_distance": 3.9425,
+        "mean_duration": 15.772299766540527
+      },
+      {
+        "pickup_hour_of_day": 23,
+        "is_weekend": 1,
+        "trip_count": 50646,
+        "mean_fare": 20.5376,
+        "median_fare": 15.13,
+        "mean_distance": 4.1214,
+        "mean_duration": 17.07659912109375
+      }
+    ],
+    "borough": [
+      {
+        "PU_Borough": "Bronx",
+        "is_airport_trip": 0,
+        "trip_count": 29691,
+        "mean_fare": 28.6313,
+        "median_fare": 29.5,
+        "mean_distance": 8.2949,
+        "mean_duration": 39.14400100708008
+      },
+      {
+        "PU_Borough": "Bronx",
+        "is_airport_trip": 1,
+        "trip_count": 47,
+        "mean_fare": 50.2102,
+        "median_fare": 39.68,
+        "mean_distance": 12.4462,
+        "mean_duration": 32.976600646972656
+      },
+      {
+        "PU_Borough": "Brooklyn",
+        "is_airport_trip": 0,
+        "trip_count": 117824,
+        "mean_fare": 23.2301,
+        "median_fare": 21.5,
+        "mean_distance": 6.0686,
+        "mean_duration": 31.29789924621582
+      },
+      {
+        "PU_Borough": "Brooklyn",
+        "is_airport_trip": 1,
+        "trip_count": 1681,
+        "mean_fare": 51.7515,
+        "median_fare": 48.24,
+        "mean_distance": 11.9824,
+        "mean_duration": 35.2400016784668
+      },
+      {
+        "PU_Borough": "EWR",
+        "is_airport_trip": 1,
+        "trip_count": 168,
+        "mean_fare": 89.677,
+        "median_fare": 100.0,
+        "mean_distance": 2.7412,
+        "mean_duration": 6.032700061798096
+      },
+      {
+        "PU_Borough": "Manhattan",
+        "is_airport_trip": 0,
+        "trip_count": 3092304,
+        "mean_fare": 15.1444,
+        "median_fare": 12.8,
+        "mean_distance": 2.2848,
+        "mean_duration": 15.208900451660156
+      },
+      {
+        "PU_Borough": "Manhattan",
+        "is_airport_trip": 1,
+        "trip_count": 60252,
+        "mean_fare": 61.7854,
+        "median_fare": 65.91,
+        "mean_distance": 13.9365,
+        "mean_duration": 41.67599868774414
+      },
+      {
+        "PU_Borough": "Queens",
+        "is_airport_trip": 0,
+        "trip_count": 71894,
+        "mean_fare": 28.709,
+        "median_fare": 26.5,
+        "mean_distance": 7.2135,
+        "mean_duration": 30.1299991607666
+      },
+      {
+        "PU_Borough": "Queens",
+        "is_airport_trip": 1,
+        "trip_count": 260333,
+        "mean_fare": 56.4118,
+        "median_fare": 56.2,
+        "mean_distance": 12.9003,
+        "mean_duration": 38.331600189208984
+      },
+      {
+        "PU_Borough": "Staten Island",
+        "is_airport_trip": 0,
+        "trip_count": 264,
+        "mean_fare": 23.0348,
+        "median_fare": 15.845,
+        "mean_distance": 9.887,
+        "mean_duration": 28.912799835205078
+      },
+      {
+        "PU_Borough": "Staten Island",
+        "is_airport_trip": 1,
+        "trip_count": 2,
+        "mean_fare": 92.25,
+        "median_fare": 92.25,
+        "mean_distance": 23.865,
+        "mean_duration": 47.733299255371094
+      },
+      {
+        "PU_Borough": "Unknown",
+        "is_airport_trip": 0,
+        "trip_count": 6280,
+        "mean_fare": 26.0546,
+        "median_fare": 14.9,
+        "mean_distance": 3.8951,
+        "mean_duration": 17.719600677490234
+      },
+      {
+        "PU_Borough": "Unknown",
+        "is_airport_trip": 1,
+        "trip_count": 316,
+        "mean_fare": 85.4266,
+        "median_fare": 90.0,
+        "mean_distance": 9.4952,
+        "mean_duration": 22.713600158691406
+      }
+    ],
+    "ratecode": [
+      {
+        "RatecodeID": 1,
+        "trip_count": 2768776,
+        "mean_fare": 16.8374,
+        "median_fare": 13.5,
+        "std_fare": 12.2388,
+        "mean_distance": 2.5801,
+        "mean_duration": 15.320599555969238
+      },
+      {
+        "RatecodeID": 2,
+        "trip_count": 95946,
+        "mean_fare": 70.0008,
+        "median_fare": 70.0,
+        "std_fare": 0.2335,
+        "mean_distance": 17.6636,
+        "mean_duration": 53.10319900512695
+      },
+      {
+        "RatecodeID": 3,
+        "trip_count": 12043,
+        "mean_fare": 77.1699,
+        "median_fare": 81.8,
+        "std_fare": 26.5811,
+        "mean_distance": 13.504,
+        "mean_duration": 36.433998107910156
+      },
+      {
+        "RatecodeID": 4,
+        "trip_count": 9012,
+        "mean_fare": 112.8445,
+        "median_fare": 101.0,
+        "std_fare": 69.8945,
+        "mean_distance": 20.4951,
+        "mean_duration": 43.070499420166016
+      },
+      {
+        "RatecodeID": 5,
+        "trip_count": 24884,
+        "mean_fare": 75.8636,
+        "median_fare": 75.0,
+        "std_fare": 37.514,
+        "mean_distance": 7.7714,
+        "mean_duration": 24.27560043334961
+      },
+      {
+        "RatecodeID": 6,
+        "trip_count": 1,
+        "mean_fare": 3.5,
+        "median_fare": 3.5,
+        "std_fare": null,
+        "mean_distance": 0.01,
+        "mean_duration": 1.1833000183105469
+      },
+      {
+        "RatecodeID": 99,
+        "trip_count": 730394,
+        "mean_fare": 19.1988,
+        "median_fare": 17.02,
+        "std_fare": 14.7963,
+        "mean_distance": 4.676,
+        "mean_duration": 24.341699600219727
+      }
+    ],
+    "weather": [
+      {
+        "weather_cat": "clear",
+        "trip_count": 1133671,
+        "mean_fare": 19.4588,
+        "median_fare": 14.2,
+        "mean_distance": 3.5757,
+        "mean_duration": 17.744800567626953,
+        "mean_speed": 11.055899620056152
+      },
+      {
+        "weather_cat": "cloudy",
+        "trip_count": 2145531,
+        "mean_fare": 19.5375,
+        "median_fare": 14.2,
+        "mean_distance": 3.4853,
+        "mean_duration": 18.54669952392578,
+        "mean_speed": 10.297800064086914
+      },
+      {
+        "weather_cat": "drizzle",
+        "trip_count": 267103,
+        "mean_fare": 20.0318,
+        "median_fare": 14.2,
+        "mean_distance": 3.5137,
+        "mean_duration": 18.725500106811523,
+        "mean_speed": 10.423600196838379
+      },
+      {
+        "weather_cat": "rain",
+        "trip_count": 56303,
+        "mean_fare": 18.8665,
+        "median_fare": 13.5,
+        "mean_distance": 3.5224,
+        "mean_duration": 17.78529930114746,
+        "mean_speed": 10.527299880981445
+      },
+      {
+        "weather_cat": "snow",
+        "trip_count": 38448,
+        "mean_fare": 20.8375,
+        "median_fare": 14.9,
+        "mean_distance": 3.2794,
+        "mean_duration": 21.125699996948242,
+        "mean_speed": 8.715399742126465
+      }
+    ],
+    "daily": [
+      {
+        "pickup_day": "2025-11-01",
+        "is_holiday": 0,
+        "trip_count": 147204,
+        "mean_fare": 17.8412,
+        "median_fare": 13.345,
+        "mean_distance": 3.4003,
+        "mean_temp_f": 51.0048,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-02",
+        "is_holiday": 0,
+        "trip_count": 132217,
+        "mean_fare": 21.2912,
+        "median_fare": 15.6,
+        "mean_distance": 3.7324,
+        "mean_temp_f": 50.4237,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-03",
+        "is_holiday": 0,
+        "trip_count": 113324,
+        "mean_fare": 19.7528,
+        "median_fare": 13.5,
+        "mean_distance": 3.7649,
+        "mean_temp_f": 52.6626,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-04",
+        "is_holiday": 0,
+        "trip_count": 118685,
+        "mean_fare": 18.5391,
+        "median_fare": 13.5,
+        "mean_distance": 3.4422,
+        "mean_temp_f": 52.5556,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-05",
+        "is_holiday": 0,
+        "trip_count": 126708,
+        "mean_fare": 19.3408,
+        "median_fare": 14.2,
+        "mean_distance": 3.413,
+        "mean_temp_f": 56.3704,
+        "mean_hourly_precip": 0.0014,
+        "daily_total_precip_in": 0.039
+      },
+      {
+        "pickup_day": "2025-11-06",
+        "is_holiday": 0,
+        "trip_count": 136647,
+        "mean_fare": 19.9487,
+        "median_fare": 14.2,
+        "mean_distance": 3.4321,
+        "mean_temp_f": 47.5432,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-07",
+        "is_holiday": 0,
+        "trip_count": 127554,
+        "mean_fare": 19.4867,
+        "median_fare": 13.5,
+        "mean_distance": 3.5376,
+        "mean_temp_f": 52.003,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-08",
+        "is_holiday": 0,
+        "trip_count": 130095,
+        "mean_fare": 17.7263,
+        "median_fare": 13.5,
+        "mean_distance": 3.1602,
+        "mean_temp_f": 57.5987,
+        "mean_hourly_precip": 0.0048,
+        "daily_total_precip_in": 0.244
+      },
+      {
+        "pickup_day": "2025-11-09",
+        "is_holiday": 0,
+        "trip_count": 118634,
+        "mean_fare": 20.085,
+        "median_fare": 14.2,
+        "mean_distance": 3.7505,
+        "mean_temp_f": 56.5416,
+        "mean_hourly_precip": 0.0006,
+        "daily_total_precip_in": 0.012
+      },
+      {
+        "pickup_day": "2025-11-10",
+        "is_holiday": 0,
+        "trip_count": 113604,
+        "mean_fare": 19.9075,
+        "median_fare": 13.5,
+        "mean_distance": 3.7238,
+        "mean_temp_f": 47.1212,
+        "mean_hourly_precip": 0.0201,
+        "daily_total_precip_in": 0.517
+      },
+      {
+        "pickup_day": "2025-11-11",
+        "is_holiday": 1,
+        "trip_count": 115141,
+        "mean_fare": 19.3724,
+        "median_fare": 13.5,
+        "mean_distance": 3.4223,
+        "mean_temp_f": 37.7158,
+        "mean_hourly_precip": 0.0014,
+        "daily_total_precip_in": 0.024
+      },
+      {
+        "pickup_day": "2025-11-12",
+        "is_holiday": 0,
+        "trip_count": 125099,
+        "mean_fare": 19.818,
+        "median_fare": 14.37,
+        "mean_distance": 3.3801,
+        "mean_temp_f": 44.1701,
+        "mean_hourly_precip": 0.0003,
+        "daily_total_precip_in": 0.004
+      },
+      {
+        "pickup_day": "2025-11-13",
+        "is_holiday": 0,
+        "trip_count": 134442,
+        "mean_fare": 19.6126,
+        "median_fare": 14.2,
+        "mean_distance": 3.3346,
+        "mean_temp_f": 45.5512,
+        "mean_hourly_precip": 0.0004,
+        "daily_total_precip_in": 0.008
+      },
+      {
+        "pickup_day": "2025-11-14",
+        "is_holiday": 0,
+        "trip_count": 130997,
+        "mean_fare": 18.8068,
+        "median_fare": 13.5,
+        "mean_distance": 3.3818,
+        "mean_temp_f": 44.8393,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-15",
+        "is_holiday": 0,
+        "trip_count": 134752,
+        "mean_fare": 16.9326,
+        "median_fare": 12.8,
+        "mean_distance": 3.0985,
+        "mean_temp_f": 44.2435,
+        "mean_hourly_precip": 0.0107,
+        "daily_total_precip_in": 0.173
+      },
+      {
+        "pickup_day": "2025-11-16",
+        "is_holiday": 0,
+        "trip_count": 123856,
+        "mean_fare": 20.2521,
+        "median_fare": 14.37,
+        "mean_distance": 3.8273,
+        "mean_temp_f": 48.1679,
+        "mean_hourly_precip": 0.0003,
+        "daily_total_precip_in": 0.004
+      },
+      {
+        "pickup_day": "2025-11-17",
+        "is_holiday": 0,
+        "trip_count": 118377,
+        "mean_fare": 20.6967,
+        "median_fare": 14.9,
+        "mean_distance": 3.7509,
+        "mean_temp_f": 39.846,
+        "mean_hourly_precip": 0.0001,
+        "daily_total_precip_in": 0.004
+      },
+      {
+        "pickup_day": "2025-11-18",
+        "is_holiday": 0,
+        "trip_count": 130386,
+        "mean_fare": 20.3944,
+        "median_fare": 15.44,
+        "mean_distance": 3.4105,
+        "mean_temp_f": 41.532,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-19",
+        "is_holiday": 0,
+        "trip_count": 138992,
+        "mean_fare": 20.9649,
+        "median_fare": 15.6,
+        "mean_distance": 3.3569,
+        "mean_temp_f": 40.7822,
+        "mean_hourly_precip": 0.0044,
+        "daily_total_precip_in": 0.143
+      },
+      {
+        "pickup_day": "2025-11-20",
+        "is_holiday": 0,
+        "trip_count": 145148,
+        "mean_fare": 20.8817,
+        "median_fare": 15.6,
+        "mean_distance": 3.4149,
+        "mean_temp_f": 39.1809,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-21",
+        "is_holiday": 0,
+        "trip_count": 138513,
+        "mean_fare": 20.5915,
+        "median_fare": 14.9,
+        "mean_distance": 3.5522,
+        "mean_temp_f": 46.5091,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-22",
+        "is_holiday": 0,
+        "trip_count": 141900,
+        "mean_fare": 19.3209,
+        "median_fare": 14.9,
+        "mean_distance": 3.3345,
+        "mean_temp_f": 45.6698,
+        "mean_hourly_precip": 0.0039,
+        "daily_total_precip_in": 0.227
+      },
+      {
+        "pickup_day": "2025-11-23",
+        "is_holiday": 0,
+        "trip_count": 116109,
+        "mean_fare": 19.9793,
+        "median_fare": 14.9,
+        "mean_distance": 3.7385,
+        "mean_temp_f": 40.5314,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-24",
+        "is_holiday": 0,
+        "trip_count": 102884,
+        "mean_fare": 19.1092,
+        "median_fare": 13.5,
+        "mean_distance": 3.5474,
+        "mean_temp_f": 46.1062,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-25",
+        "is_holiday": 0,
+        "trip_count": 120831,
+        "mean_fare": 19.1844,
+        "median_fare": 13.5,
+        "mean_distance": 3.2581,
+        "mean_temp_f": 49.2914,
+        "mean_hourly_precip": 0.0256,
+        "daily_total_precip_in": 0.516
+      },
+      {
+        "pickup_day": "2025-11-26",
+        "is_holiday": 0,
+        "trip_count": 104361,
+        "mean_fare": 18.9509,
+        "median_fare": 13.5,
+        "mean_distance": 3.4474,
+        "mean_temp_f": 56.2062,
+        "mean_hourly_precip": 0.0026,
+        "daily_total_precip_in": 0.059
+      },
+      {
+        "pickup_day": "2025-11-27",
+        "is_holiday": 1,
+        "trip_count": 76639,
+        "mean_fare": 16.8298,
+        "median_fare": 11.4,
+        "mean_distance": 3.7517,
+        "mean_temp_f": 41.5652,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-28",
+        "is_holiday": 0,
+        "trip_count": 84057,
+        "mean_fare": 17.9783,
+        "median_fare": 12.8,
+        "mean_distance": 3.4374,
+        "mean_temp_f": 38.5004,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-29",
+        "is_holiday": 0,
+        "trip_count": 94535,
+        "mean_fare": 20.054,
+        "median_fare": 13.5,
+        "mean_distance": 3.8557,
+        "mean_temp_f": 36.87,
+        "mean_hourly_precip": 0.0,
+        "daily_total_precip_in": 0.0
+      },
+      {
+        "pickup_day": "2025-11-30",
+        "is_holiday": 0,
+        "trip_count": 99365,
+        "mean_fare": 21.8686,
+        "median_fare": 14.9,
+        "mean_distance": 4.2682,
+        "mean_temp_f": 38.4451,
+        "mean_hourly_precip": 0.0073,
+        "daily_total_precip_in": 0.111
+      }
+    ]
+  }
+}
