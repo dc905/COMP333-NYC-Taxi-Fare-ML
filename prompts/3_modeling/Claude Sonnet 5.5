@@ -1,3 +1,24 @@
 Prompt: Which training model for my case provides the best performance with a large dataset?
 
+Response: 
+LightGBM (gradient-boosted trees) is my pick to try first for predicting fares on your roughly 3.64M cleaned rows. I haven't benchmarked it on your data, so treat it as the expected winner until your own RMSE confirms it.
+
+Model	Expected accuracy	Speed at your size	Notes
+LightGBM	High	Fast	Handles nonlinear effects and zone IDs as categories
+XGBoost (tree_method="hist")	High	Fast	A close alternative
+HistGradientBoostingRegressor	High	Fast	Built into scikit-learn; categorical features are limited to 255 distinct values, so check your zone IDs
+Random forest	Good	Slow, memory-heavy	May strain a free Colab session
+Linear / Ridge	Moderate	Very fast	Misses interactions and flat-rate behaviour
+Single decision tree	Moderate	Fast	Overfits easily unless depth is limited
+
+How to compare them fairly
+
+Use the same train, validation and test split for every model.
+Tune on a 200–500k row sample, then retrain the best one or two on the full training set.
+Choose using validation RMSE, and touch the test set only at the end.
+If you train on log(fare), convert predictions back to dollars before computing RMSE. Optimizing in log space can also give a slightly different dollar RMSE, so try both.
+
+For your improvement table: keep one model with fixed settings for the baseline and every data prep step, so each difference reflects the data change only. Compare model types afterwards, in the modeling stage
+
+
 Suggestion: LightGBM (gradient-boosted trees) is my pick to try first for predicting fares on your roughly 3.64M cleaned rows.
