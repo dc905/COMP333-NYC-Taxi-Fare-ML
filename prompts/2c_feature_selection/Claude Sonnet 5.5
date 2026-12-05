@@ -1,3 +1,37 @@
 Prompt: Of my features, which are most relevant for a regression training task predicting taxi fares?
 
-Provides a hierarchy of priority for attributes ranging from low to high. 
+Response: 
+Assuming your target is fare_amount, these are my expectations from how taxi fares work, not from running anything on your data.
+
+Priority	Features	Why
+Strongest	trip_distance	The main driver of a metered fare
+	RatecodeID	JFK, Newark, negotiated and other rates follow different pricing rules
+	Trip duration (dropoff minus pickup)	The meter also charges for time in slow traffic. See the caveat below
+Useful	PULocationID, DOLocationID	Capture airports, congestion and typical routes
+	Pickup hour, day of week, weekend	Proxies for traffic
+	Borough, service_zone (pickup and dropoff)	A compact version of location, though largely redundant with the zone IDs
+Probably weak	is_holiday, precipitation, snowfall, temperature, wind	May affect traffic, but much of that effect already shows up in duration
+	passenger_count, vendorID, store_and_fwd_flag	Little reason to affect the fare
+
+Exclude as leakage or near-leakage
+
+total_amount: it contains the fare.
+tip_amount: often calculated from the fare, and only known after the trip.
+tolls_amount, extra, mta_tax, surcharges and fees: these are billing outputs. Some could be known from the route or time, but excluding them is easier to defend.
+payment_type: only known at payment time.
+trip_id: just an identifier.
+
+Duration caveat: decide when the prediction is made.
+
+Before the trip: drop actual duration and dropoff time. trip_distance is also only measured afterwards, so state that you treat it as a route estimate.
+After the trip: duration is fair to use, but the task is closer to reconstructing the meter.
+
+How to check this
+
+Train on distance, rate code and time/location features first.
+Add the weather group and the holiday flag separately, and compare RMSE on a validation split.
+Use permutation importance to rank features. Correlation alone will miss nonlinear and categorical effects.
+
+With only one month of data, there are very few holiday dates, so don't read much into is_holiday. For zone IDs, treat them as categories, not numbers. If you target-encode them, fit the encoding on the training data only.
+
+Suggestion: Provides a hierarchy of priority for attributes ranging from low to high. The team will use this to remove the low-priority and leakage exclusions: total_amount, tip_amount, etc.
