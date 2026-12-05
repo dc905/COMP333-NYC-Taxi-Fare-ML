@@ -9,12 +9,12 @@ prompt and the response.
 
 | Stage | File | Source |
 | --- | --- | --- |
-| 1 Data integration | `1_data_integration/claude_01.md` | Claude Code session |
-| 2a Cleaning | `2a_cleaning/claude_01.md` | Claude Code session |
-| 2b Transformation | `2b_transformation/claude_01.md` | Claude Code session |
-| 2c Feature selection | `2c_feature_selection/claude_01.md` | Team chat (summary only) |
-| 3 Modeling | `3_modeling/claude_01.md`, `claude_02.md` | Team chat (summary only); follow-up discussion in the Claude Code session (LightGBM alternatives, AutoML, dropping the second LLM) |
-| 4 Testing | `4_testing/claude_01.md`, `claude_02.md` | Claude Code session (testing plan; review of the project, which found the scaling leakage) |
+| 1 Data integration | `1_data_integration/claude_01.md` | Claude Code session: join plan, single weather station, holiday features |
+| 2a Cleaning | `2a_cleaning/claude_01.md` | Claude Code session: missing-value block, keeping rate code 99, cleaning the test set |
+| 2b Transformation | `2b_transformation/claude_01.md` | Claude Code session: features, scaling for trees, log target and RMSE in dollars |
+| 2c Feature selection | `2c_feature_selection/claude_01.md`, `claude_02.md` | Team chat (summary only); follow-up on our gain-based selection |
+| 3 Modeling | `3_modeling/claude_01.md`, `claude_02.md` | Team chat (summary only); follow-up on LightGBM alternatives, AutoML and choosing the final model |
+| 4 Testing | `4_testing/claude_01.md`, `claude_02.md` | Testing plan and follow-ups on our results; review of Phase 1, which found the scaling leakage |
 | Direct LLM prediction | `direct_llm_prediction/claude_01.md` | Claude Code session, scored against the true fares |
 | Dataset awareness | `dataset_awareness/claude_01.md`, `claude_02.md` | Claude Code session, row completions scored |
 
