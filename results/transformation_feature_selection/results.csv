@@ -1,0 +1,13 @@
+experiment,llm_source,n_features,val_rmse,Δ val ($),Δ val (%),test_rmse,Δ test ($),test_mae,test_r2,fit_seconds
+E0 all 60 features (reference),—,60,3.9557,0.0,0.0,4.1043,0.0,1.3904,0.9458,79.5
+E1 log1p target (expm1 back to $),Claude + GPT: warned it biases RMSE,60,4.2424,0.2867,7.25,4.425,0.3207,1.4162,0.937,84.7
+E2 log1p target + smearing,Claude + GPT: suggested fix,60,4.2478,0.2921,7.38,4.4266,0.3223,1.5933,0.937,79.2
+E3 drop scaled + log copies,Claude + GPT: remove for trees,53,3.9558,0.0001,0.0,4.1012,-0.0031,1.3866,0.9459,63.1
+E4 zone/rate IDs as categorical,Claude + GPT: IDs are labels,60,3.9282,-0.0275,-0.7,4.0913,-0.013,1.3824,0.9462,83.5
+E5 drop weather group,"Claude: drop | GPT: keep, test",44,4.6308,0.6751,17.07,4.7249,0.6206,1.7372,0.9282,62.9
+E6 drop passenger/vendor/store group,Claude: probably useless,56,4.6798,0.7241,18.31,4.8211,0.7168,1.7784,0.9253,75.4
+E7 drop passenger_count_missing only,Claude: probably useless,59,3.9835,0.0278,0.7,4.1253,0.021,1.4087,0.9453,80.6
+"E8 no duration (post-trip, no time)",Claude + GPT: post-trip only,57,4.9413,0.9856,24.92,5.0427,0.9384,2.6339,0.9182,100.6
+E9 pre-trip quote (no distance/duration/destination),GPT: 'Model A',44,10.7146,6.7589,170.86,10.8079,6.7036,6.9732,0.6243,74.6
+E10 team's selected 30 features,team (gain + permutation sweep),30,4.0003,0.0446,1.13,4.132,0.0277,1.3951,0.9451,64.6
+E11 drop 16 features below noise,Claude: noise probe,44,3.9545,-0.0012,-0.03,4.1024,-0.0019,1.3912,0.9459,66.6
