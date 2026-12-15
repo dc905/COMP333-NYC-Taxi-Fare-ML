@@ -50,8 +50,8 @@ Frozen benchmark files in `results/direct_llm_prediction/` (`seed=2026`, includi
 | --- | :---: | :---: | :---: | --- |
 | **Final Trained Pipeline (Random Forest)** | **0.9950** | **0.6090** | **0.9972** | Trained on 2.62M leakage-free trips |
 | Ridge Linear Baseline | 4.5227 | 2.9967 | 0.9414 | Linear model on same 30 selected features |
-| Direct Prediction — Claude (`Sonnet-5.5 / Opus-5.5`) | *Pending CSV* | *Pending CSV* | *Pending CSV* | Save `claude_predictions_30.csv` & run `scripts/score_llm_results.py` |
-| Direct Prediction — GPT (`GPT-6 chat / 6.2-sol`) | *Pending CSV* | *Pending CSV* | *Pending CSV* | Save `gpt_predictions_30.csv` & run `scripts/score_llm_results.py` |
+| Direct Prediction — Claude (`Sonnet-5.5 / Opus-5.5`) | 4.4327 | 2.2877 | 0.9437 | Save `claude_predictions_30.csv` & run `scripts/score_llm_results.py` |
+| Direct Prediction — GPT (`GPT-6 chat / 6.2-sol`) | 5.7177 | 2.8790 | 0.9063 | Save `gpt_predictions_30.csv` & run `scripts/score_llm_results.py` |
 
 ---
 
