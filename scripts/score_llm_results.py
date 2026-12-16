@@ -87,9 +87,10 @@ def score_direct_file(truth_df: pd.DataFrame, pred_path: Path, label: str) -> di
             ]
         ]
         .round(2)
-        .to_dict(orient="records")
     )
-    res = {**m, "worst_3_trips": worst}
+    # Missing rate codes in the frozen trips must be JSON null, not NaN.
+    worst = worst.astype(object).where(worst.notna(), None)
+    res = {**m, "worst_3_trips": worst.to_dict(orient="records")}
     print(f"[SCORED] {label}: RMSE=${m['rmse']:.4f}, MAE=${m['mae']:.4f}, R²={m['r2']:.4f}")
     return res
 
