@@ -1,4 +1,4 @@
-# Improvement over the baseline
+# Improvement over the baseline (Ridge)
 
 Metric: RMSE on the same held-out test set (lower is better, so a negative delta is an improvement).
 
