@@ -169,7 +169,20 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
         if res:
             set_cell_text_preserve_format(t_aw.cell(row_idx, 1), f"{res['exact_matches_out_of_15']}/15")
             mae_f = res["mae_by_column_usd"]["fare_amount"]
-            set_cell_text_preserve_format(t_aw.cell(row_idx, 2), f"${mae_f:.2f} fare")
+            set_cell_text_preserve_format(t_aw.cell(row_idx, 2), f"${mae_f:.2f}")
+    set_cell_text_preserve_format(t_aw.cell(0, 1), "MATCHES")
+    set_cell_text_preserve_format(t_aw.cell(0, 2), "FARE MAE")
+    set_textbox_lines_preserve_format(s3.shapes[6], [
+        "We asked Claude Sonnet 5.5 and GPT-6 Chat to describe the data in separate chats.",
+        "We hid the fare, tip and total for five trips and asked each model to estimate all 15 amounts.",
+        "We counted a match if the estimate was within one cent.",
+    ])
+    if da.get("claude_result") and da.get("gpt_result"):
+        set_para_text_preserve_format(
+            s3.shapes[11].text_frame.paragraphs[0],
+            "Both models identified all 20 original columns. Claude’s three matches came from a single trip. "
+            "Five trips are too few to tell whether either model memorized the data.",
+        )
 
     # SLIDE 4 — 03 PIPELINE: LLM HELP VS. HUMAN JUDGMENT (strictly honest — zero unrun claims!)
     s4 = slides[3]
@@ -185,8 +198,9 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     set_cell_text_preserve_format(t_pipe.cell(4, 3), f"{fs['total_engineered_features']} → {fs['selected_k']} ({sel_sweep['delta_vs_all_pct']:+.3f}% val RMSE)")
     set_cell_text_preserve_format(t_pipe.cell(5, 1), "Both Claude & GPT expected LightGBM")
     set_cell_text_preserve_format(t_pipe.cell(5, 3), f"RF wins (${w['val']['rmse']:.2f} val / ${w['test']['rmse']:.2f} test)")
-    set_cell_text_preserve_format(t_pipe.cell(6, 1), "Partner prompt ready (pending paste)")
-    set_cell_text_preserve_format(t_pipe.cell(6, 3), f"{pct_2}% ±$2; Nov 24–30 ${tg['temporal_test']['rmse']:.2f}")
+    set_cell_text_preserve_format(t_pipe.cell(6, 1), "Claude questioned the fare filter. GPT suggested checking for duplicates.")
+    set_cell_text_preserve_format(t_pipe.cell(6, 2), "We matched trips on six fields and tested the effect of requiring a positive fare.")
+    set_cell_text_preserve_format(t_pipe.cell(6, 3), "0 matches across splits. The fare rule alone cut 73,486 test trips.")
 
     # SLIDE 5 — 04 IMPROVEMENT & MODEL BENCHMARK (all dynamic + Ridge 3-decimal fix!)
     s5 = slides[4]
@@ -253,6 +267,22 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     set_cell_text_preserve_format(t_cmp.cell(4, 1), "Protocol ready: critique log1p Jensen bias & boosting outliers")
     set_cell_text_preserve_format(t_cmp.cell(4, 2), "Protocol ready: critique RF vs. GBDT variance & sweep overfit")
     set_cell_text_preserve_format(t_cmp.cell(4, 3), "Pending verbatim cross-critique paste")
+
+    # The four follow-up runs in results/modeling_checks.md used validation data only.
+    if (REPO_ROOT / "results" / "modeling_checks.md").is_file():
+        set_cell_text_preserve_format(t_cmp.cell(4, 1), "Larger leaves may hide rare fares. Check Flex Fare trips separately.")
+        set_cell_text_preserve_format(t_cmp.cell(4, 2), "Test extra features and minimum leaf size together.")
+        set_cell_text_preserve_format(t_cmp.cell(4, 3), "Six features helped. Larger leaves raised RMSE.")
+        set_para_text_preserve_format(s6.shapes[6].text_frame.paragraphs[0], "FOUR LIGHTGBM RUNS")
+        set_para_text_preserve_format(
+            s6.shapes[7].text_frame.paragraphs[0],
+            "With a minimum of 50 trips per leaf, six extra features cut validation RMSE from $3.98 to $3.78.",
+        )
+        set_para_text_preserve_format(s6.shapes[8].text_frame.paragraphs[0], "FLEX FARES")
+        set_para_text_preserve_format(
+            s6.shapes[9].text_frame.paragraphs[0],
+            "With the same leaf size, Flex Fare RMSE barely changed, from $6.81 to $6.82.",
+        )
 
     # SLIDE 7 — 06 TRAINED PIPELINE VS. DIRECT LLM PREDICTION (honest + auto-updates chart!)
     s7 = slides[6]
@@ -325,7 +355,9 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     )
     set_para_text_preserve_format(
         s8.shapes[15].text_frame.paragraphs[0],
-        f"Thanksgiving week holdout: trained Nov 1–20, tested Nov 24–30. RMSE ${tg['temporal_test']['rmse']:.3f} vs ${tg['random_split_test_rmse']:.3f} random split ({tg['delta_pct']:+.2f}%).",
+        f"RMSE rose from ${tg['random_split_test_rmse']:.3f} on the random split to "
+        f"${tg['temporal_test']['rmse']:.3f} during Thanksgiving week (Nov 24–30, {tg['delta_pct']:+.2f}%). "
+        "The trip mix and training size both changed, so we cannot isolate the holiday’s effect.",
     )
 
     # SLIDE 9 — 08 LESSONS LEARNED & LIVE DEMO (honest lessons + REAL clickable hyperlinks!)
