@@ -1,0 +1,31 @@
+trip_id,VendorID,tpep_pickup_datetime,tpep_dropoff_datetime,duration_min,trip_distance,passenger_count,RatecodeID,PULocationID,PU_Borough,PU_Zone,DOLocationID,DO_Borough,DO_Zone,temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,weather_code,is_holiday,actual_fare_amount,pipeline_pred_usd,ridge_pred_usd
+1158551,2,2025-11-11 15:01:36,2025-11-11 15:10:33,8.95,0.74,1.0,1.0,263,Manhattan,Yorkville West,236,Manhattan,Upper East Side North,39.3,50,16.1,0.004,71,1,9.3,9.32,9.81
+287162,2,2025-11-03 17:33:46,2025-11-03 17:58:18,24.53,3.33,1.0,1.0,164,Manhattan,Midtown South,75,Manhattan,East Harlem South,52.6,76,4.7,0.0,3,0,21.9,22.98,21.07
+1353203,2,2025-11-13 11:54:40,2025-11-13 12:17:27,22.78,1.28,1.0,1.0,162,Manhattan,Midtown East,236,Manhattan,Upper East Side North,45.1,68,10.9,0.004,51,0,19.1,19.11,16.18
+2166505,1,2025-11-20 14:59:32,2025-11-20 15:08:50,9.3,1.1,1.0,1.0,79,Manhattan,East Village,107,Manhattan,Gramercy,45.9,51,0.9,0.0,1,0,10.0,9.6,12.8
+2273667,2,2025-11-21 11:03:01,2025-11-21 11:14:59,11.97,1.52,1.0,1.0,238,Manhattan,Upper West Side North,166,Manhattan,Morningside Heights,47.6,76,4.6,0.0,3,0,12.1,12.49,12.98
+1322091,2,2025-11-12 23:02:39,2025-11-12 23:13:38,10.98,1.21,1.0,1.0,142,Manhattan,Lincoln Square East,141,Manhattan,Lenox Hill West,45.6,71,7.9,0.0,0,0,11.4,11.13,11.24
+2911935,2,2025-11-27 21:18:24,2025-11-27 21:23:10,4.77,0.61,2.0,1.0,230,Manhattan,Times Sq/Theatre District,163,Manhattan,Midtown North,37.8,52,8.8,0.0,3,1,6.5,6.49,7.2
+2155060,2,2025-11-20 12:06:52,2025-11-20 12:35:50,28.97,2.17,1.0,1.0,142,Manhattan,Lincoln Square East,233,Manhattan,UN/Turtle Bay South,43.5,54,1.4,0.0,0,0,24.0,24.16,20.48
+906590,1,2025-11-09 00:02:56,2025-11-09 00:19:34,16.63,2.8,1.0,1.0,186,Manhattan,Penn Station/Madison Sq West,237,Manhattan,Upper East Side South,51.4,73,4.0,0.0,2,0,14.9,16.68,17.96
+1651932,1,2025-11-15 19:29:34,2025-11-15 19:41:02,11.47,0.9,1.0,1.0,142,Manhattan,Lincoln Square East,230,Manhattan,Times Sq/Theatre District,46.5,73,8.1,0.0,3,0,11.4,10.78,13.06
+1904217,2,2025-11-18 09:21:25,2025-11-18 09:41:16,19.85,2.0,1.0,1.0,162,Manhattan,Midtown East,90,Manhattan,Flatiron,38.5,59,6.7,0.0,0,0,17.7,18.03,16.44
+1446949,2,2025-11-14 00:04:11,2025-11-14 00:17:33,13.37,2.66,3.0,1.0,161,Manhattan,Midtown Center,263,Manhattan,Yorkville West,40.7,70,6.8,0.0,0,0,14.2,15.22,15.26
+1994196,1,2025-11-18 22:06:56,2025-11-18 22:35:24,28.47,6.5,1.0,1.0,114,Manhattan,Greenwich Village South,166,Manhattan,Morningside Heights,39.1,76,2.1,0.0,3,0,31.7,31.84,30.32
+1753984,2,2025-11-16 17:22:57,2025-11-16 17:33:02,10.08,1.16,1.0,1.0,162,Manhattan,Midtown East,234,Manhattan,Union Sq,44.8,46,12.3,0.0,0,0,10.7,10.51,11.78
+1718451,2,2025-11-16 12:14:23,2025-11-16 12:46:41,32.3,10.68,1.0,1.0,163,Manhattan,Midtown North,138,Queens,LaGuardia Airport,53.0,44,15.7,0.0,1,0,47.8,47.33,47.08
+1702541,1,2025-11-16 07:52:15,2025-11-16 08:26:13,33.97,12.8,1.0,99.0,223,Queens,Steinway,35,Brooklyn,Brownsville,53.1,78,11.2,0.0,3,0,44.5,43.07,36.48
+3705404,2,2025-11-16 04:22:45,2025-11-16 04:41:30,18.75,3.39,,,113,Manhattan,Greenwich Village North,229,Manhattan,Sutton Place/Turtle Bay North,51.2,85,9.5,0.0,3,0,17.64,15.91,14.11
+2548591,1,2025-11-23 20:09:29,2025-11-23 20:18:26,8.95,1.7,2.0,1.0,142,Manhattan,Lincoln Square East,238,Manhattan,Upper West Side North,42.9,71,5.8,0.0,0,0,10.7,10.48,14.09
+2791897,1,2025-11-26 12:44:27,2025-11-26 13:21:45,37.3,13.9,3.0,4.0,132,Queens,JFK Airport,265,,Outside of NYC,59.4,85,7.9,0.0,3,0,84.2,80.32,98.77
+9272,2,2025-11-01 01:24:21,2025-11-01 01:32:41,8.33,0.62,1.0,1.0,113,Manhattan,Greenwich Village North,79,Manhattan,East Village,49.1,56,12.7,0.0,0,0,8.6,8.69,8.88
+1860740,2,2025-11-17 19:28:28,2025-11-17 19:37:07,8.65,1.47,1.0,1.0,43,Manhattan,Central Park,239,Manhattan,Upper West Side South,39.0,49,7.9,0.0,0,0,10.0,10.4,11.32
+3439357,2,2025-11-08 11:48:26,2025-11-08 12:07:47,19.35,2.25,,,230,Manhattan,Times Sq/Theatre District,113,Manhattan,Greenwich Village North,61.3,65,4.8,0.0,0,0,1.81,3.16,12.56
+2938768,2,2025-11-28 12:27:37,2025-11-28 13:17:01,49.4,17.89,1.0,2.0,132,Queens,JFK Airport,230,Manhattan,Times Sq/Theatre District,42.0,36,14.4,0.0,2,0,70.0,70.0,68.52
+655952,1,2025-11-06 21:36:14,2025-11-06 21:50:29,14.25,1.6,1.0,1.0,158,Manhattan,Meatpacking/West Village West,107,Manhattan,Gramercy,42.7,60,3.5,0.0,3,0,12.8,13.21,15.12
+632586,2,2025-11-06 18:56:54,2025-11-06 19:07:35,10.68,1.94,1.0,1.0,137,Manhattan,Kips Bay,141,Manhattan,Lenox Hill West,45.9,55,4.3,0.0,3,0,12.1,12.37,13.38
+367420,1,2025-11-04 14:16:04,2025-11-04 14:25:04,9.0,1.3,1.0,1.0,237,Manhattan,Upper East Side South,142,Manhattan,Lincoln Square East,58.4,31,13.9,0.0,0,0,10.0,9.8,11.9
+2489535,1,2025-11-23 09:17:46,2025-11-23 09:21:00,3.23,1.1,3.0,1.0,263,Manhattan,Yorkville West,237,Manhattan,Upper East Side South,34.6,84,3.4,0.0,1,0,7.2,6.62,10.77
+679054,2,2025-11-07 07:25:54,2025-11-07 07:48:38,22.73,4.66,1.0,1.0,239,Manhattan,Upper West Side South,233,Manhattan,UN/Turtle Bay South,36.6,81,1.8,0.0,3,0,25.4,25.54,23.09
+4137317,2,2025-11-29 13:56:53,2025-11-29 14:14:54,18.02,2.5,,,211,Manhattan,SoHo,100,Manhattan,Garment District,42.1,35,7.5,0.0,0,0,2.64,3.25,13.17
+103466,2,2025-11-01 21:48:39,2025-11-01 21:52:42,4.05,0.6,1.0,1.0,163,Manhattan,Midtown North,237,Manhattan,Upper East Side South,46.9,67,3.3,0.0,3,0,5.8,5.87,7.92

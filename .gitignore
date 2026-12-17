@@ -1,5 +1,12 @@
-# Data files too large for GitHub
+# Data files and local databases too large for GitHub
 *.parquet
+*.db
+*.sqlite
+*.sqlite3
+
+# Large serialized model binaries (rebuilt by pipeline)
+models/*.joblib
+models/*.pkl
 
 # Python and Jupyter
 __pycache__/
