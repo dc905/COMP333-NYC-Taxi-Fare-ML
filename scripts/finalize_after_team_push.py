@@ -30,7 +30,7 @@ EXPECTED_TEAM_ARTIFACTS = [
     ("Member 3", "prompts/2a_cleaning/gpt_01.md"),
     ("Member 4", "prompts/2b_transformation/claude_01.md"),
     ("Member 4", "prompts/2b_transformation/gpt_01.md"),
-    ("Member 4", "prompts/2c_feature_selection/claude_02.md"),
+    ("Member 4", "prompts/2c_feature_selection/claude_01.md"),
     ("Member 4", "prompts/2c_feature_selection/gpt_01.md"),
     ("Member 5", "prompts/direct_llm_prediction/claude_01.md"),
     ("Member 5", "prompts/direct_llm_prediction/gpt_01.md"),
