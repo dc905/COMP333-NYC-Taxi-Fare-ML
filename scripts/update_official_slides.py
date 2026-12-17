@@ -164,7 +164,7 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     # SLIDE 3 — 02 TWO LLMS & DATASET AWARENESS (auto-populates when scored)
     s3 = slides[2]
     t_aw = s3.shapes[8].table
-    for row_idx, key in [(1, "claude_result"), (2, "gpt_result")]:
+    for row_idx, key in [(1, "claude_result"), (2, "gpt_result")]:  
         res = da.get(key)
         if res:
             set_cell_text_preserve_format(t_aw.cell(row_idx, 1), f"{res['exact_matches_out_of_15']}/15")
@@ -175,9 +175,9 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     s4 = slides[3]
     t_pipe = s4.shapes[3].table
     sel_sweep = next(r for r in fs["sweep"] if r["k"] == fs["selected_k"])
-    set_cell_text_preserve_format(t_pipe.cell(1, 1), "Partner prompt ready (pending paste)")
+    set_cell_text_preserve_format(t_pipe.cell(1, 1), "Both flagged 720 vs 721 weather hours (DST); stronger join checks")
     set_cell_text_preserve_format(t_pipe.cell(1, 3), f"0 duplication; ETL in {etl['elapsed_seconds']:.1f}s")
-    set_cell_text_preserve_format(t_pipe.cell(2, 1), "Partner prompt ready (pending paste)")
+    set_cell_text_preserve_format(t_pipe.cell(2, 1), "Claude: payment_type=0 is Flex Fare; GPT: keep flag, refine speed rule")
     set_cell_text_preserve_format(t_pipe.cell(2, 3), f"{etl['cleaning']['rows_out']/1e6:.2f}M valid; flag #1 perm. feature")
     set_cell_text_preserve_format(t_pipe.cell(3, 1), "Partner prompt ready (pending paste)")
     set_cell_text_preserve_format(t_pipe.cell(3, 3), f"0 leakage; Raw ${raw_lgbm['test']['rmse']:.2f} vs Log ${log_lgbm['test']['rmse']:.2f}")
@@ -248,8 +248,8 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     set_cell_text_preserve_format(t_cmp.cell(1, 2), "Partner prompt ready for collinearity & top-k sweep (pending)")
     set_cell_text_preserve_format(t_cmp.cell(2, 1), "LightGBM first; HistGB 255-cat cap; RF RAM warning (recorded)")
     set_cell_text_preserve_format(t_cmp.cell(2, 2), "LightGBM, XGBoost, CatBoost for tabular scale (recorded)")
-    set_cell_text_preserve_format(t_cmp.cell(3, 1), "Partner prompt ready: DST Nov 2, weather, payment_type=0")
-    set_cell_text_preserve_format(t_cmp.cell(3, 2), "Identical independent prompt ready (pending paste)")
+    set_cell_text_preserve_format(t_cmp.cell(3, 1), "DST label shift (721 h); payment_type=0 is Flex Fare")
+    set_cell_text_preserve_format(t_cmp.cell(3, 2), "UTC timestamps; stronger join checks; keep flag")
     set_cell_text_preserve_format(t_cmp.cell(4, 1), "Protocol ready: critique log1p Jensen bias & boosting outliers")
     set_cell_text_preserve_format(t_cmp.cell(4, 2), "Protocol ready: critique RF vs. GBDT variance & sweep overfit")
     set_cell_text_preserve_format(t_cmp.cell(4, 3), "Pending verbatim cross-critique paste")
