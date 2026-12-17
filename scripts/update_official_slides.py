@@ -175,14 +175,32 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     s4 = slides[3]
     t_pipe = s4.shapes[3].table
     sel_sweep = next(r for r in fs["sweep"] if r["k"] == fs["selected_k"])
-    set_cell_text_preserve_format(t_pipe.cell(1, 1), "Partner prompt ready (pending paste)")
-    set_cell_text_preserve_format(t_pipe.cell(1, 3), f"0 duplication; ETL in {etl['elapsed_seconds']:.1f}s")
-    set_cell_text_preserve_format(t_pipe.cell(2, 1), "Partner prompt ready (pending paste)")
-    set_cell_text_preserve_format(t_pipe.cell(2, 3), f"{etl['cleaning']['rows_out']/1e6:.2f}M valid; flag #1 perm. feature")
-    set_cell_text_preserve_format(t_pipe.cell(3, 1), "Partner prompt ready (pending paste)")
-    set_cell_text_preserve_format(t_pipe.cell(3, 3), f"0 leakage; Raw ${raw_lgbm['test']['rmse']:.2f} vs Log ${log_lgbm['test']['rmse']:.2f}")
-    set_cell_text_preserve_format(t_pipe.cell(4, 1), "Claude: priorities, duration caveat, perm. imp.")
-    set_cell_text_preserve_format(t_pipe.cell(4, 3), f"{fs['total_engineered_features']} → {fs['selected_k']} ({sel_sweep['delta_vs_all_pct']:+.3f}% val RMSE)")
+    # Subtitle: the "one case where the LLM was wrong" required by the presentation format
+    set_para_text_preserve_format(
+        s4.shapes[2].text_frame.paragraphs[0],
+        "Claude was wrong on weather: dropping it raised RMSE by 17%, so we kept it. "
+        "Every recommendation was tested, not trusted.",
+    )
+    # Stages 1-2c: what the LLMs said, what we did, measured effect (see results/comparisons.md)
+    pipe_rows = {
+        1: ("Both: weather file may be 1 h off after the Nov 2 clock change",
+            "Kept many-to-one joins + exact row-count check; DST shift noted as untested limit",
+            "4,181,420 rows, 0 duplication"),
+        2: ("Claude: payment_type 0 = Flex Fare; don't filter test on fare",
+            "Split first; train-only imputation; kept Flex trips with a flag",
+            "Flex RMSE $6.75 vs $2.98 complete"),
+        3: ("Both: raw-$ target, drop scaled copies, IDs as categories",
+            "Tested each; the LLMs' smearing fix for the log target failed",
+            "Log target +7.3%; categorical IDs \u22120.7%"),
+        4: ("Claude: weather and vendor/passenger are \"useless\"",
+            "Retrained without them: Claude wrong, GPT (test as a group) right",
+            "No weather +17%; no vendor/passenger +18%"),
+    }
+    for r, (llm_txt, team_txt, impact_txt) in pipe_rows.items():
+        set_cell_text_preserve_format(t_pipe.cell(r, 1), llm_txt)
+        set_cell_text_preserve_format(t_pipe.cell(r, 2), team_txt)
+        set_cell_text_preserve_format(t_pipe.cell(r, 3), impact_txt)
+    t_pipe.cell(4, 3).text_frame.paragraphs[0].runs[0].font.bold = True
     set_cell_text_preserve_format(t_pipe.cell(5, 1), "Both Claude & GPT expected LightGBM")
     set_cell_text_preserve_format(t_pipe.cell(5, 3), f"RF wins (${w['val']['rmse']:.2f} val / ${w['test']['rmse']:.2f} test)")
     set_cell_text_preserve_format(t_pipe.cell(6, 1), "Partner prompt ready (pending paste)")
