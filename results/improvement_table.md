@@ -1,5 +1,5 @@
 # Improvement over the baseline (Ridge)
-
+Ridge was chosen for evaluation metrics in the interest of speed during demo and providing general trends between preprocessing stages.
 Metric: RMSE on the same held-out test set (lower is better, so a negative delta is an improvement).
 
 | Data preparation step | RMSE | Delta (New - Previous) | Delta (New − Baseline) |
