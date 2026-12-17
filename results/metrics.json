@@ -1056,8 +1056,34 @@
       "total_amount"
     ],
     "total_masked_values": 15,
-    "claude_result": null,
-    "gpt_result": null,
+    "claude_result": {
+      "exact_matches_out_of_15": 3,
+      "exact_matches_by_column": {
+        "fare_amount": 1,
+        "tip_amount": 1,
+        "total_amount": 1
+      },
+      "mae_by_column_usd": {
+        "fare_amount": 1.54,
+        "tip_amount": 0.56,
+        "total_amount": 2.1
+      },
+      "memorization_detected": false
+    },
+    "gpt_result": {
+      "exact_matches_out_of_15": 0,
+      "exact_matches_by_column": {
+        "fare_amount": 0,
+        "tip_amount": 0,
+        "total_amount": 0
+      },
+      "mae_by_column_usd": {
+        "fare_amount": 2.24,
+        "tip_amount": 0.67,
+        "total_amount": 2.76
+      },
+      "memorization_detected": false
+    },
     "random_seed": 333
   }
 }

@@ -31,7 +31,7 @@ Our questions for you:
 
 ---
 
-## Team Validation & Human Judgment Log (Fill after pasting both LLM replies)
+## Team Validation & Human Judgment Log
 
-- **How we validated:** Verified `weather["time"].is_unique`, `holidays["holiday_date"].is_unique`, `zones["LocationID"].is_unique`, exact row count `4,181,420` across all 4 left joins in `notebooks/taxi_pipeline.py:load_and_integrate()`, and 7 functional dependencies in Phase 1.
-- **What we changed based on our own judgment:** Kept Central Park hourly join (TLC removed GPS coordinates in 2016 so zone-level weather is infeasible), normalized `airport_fee` -> `Airport_fee` case drift across TLC schemas, and explicitly caught `service_zone == "EWR"` (LocationID 1) alongside `"Airports"` (132/138).
+- **How we validated:** Both LLMs accepted the four many-to-one left joins but flagged that the weather file has 720 hourly rows, while a true New York November has 721 hours because of the daylight-saving change on Nov 2, so some hours may be mislabeled. We checked `weather["time"].is_unique`, `holidays["holiday_date"].is_unique` and `zones["LocationID"].is_unique`, confirmed the exact row count `4,181,420` before and after all joins in `notebooks/taxi_pipeline.py:load_and_integrate()`, confirmed 0 unmatched zone IDs, and confirmed the weather has one row per hour with no duplicates or nulls. Those checks cannot show whether the hour labels are shifted, and we did not run a separate timestamp comparison against a GMT download.
+- **What we changed based on our own judgment:** Kept the single Central Park hourly weather join (TLC removed GPS coordinates in 2016, so zone-level weather is infeasible), counted `service_zone == "EWR"` (LocationID 1) alongside `"Airports"` (132/138), and kept the `airport_fee` -> `Airport_fee` rename as a safeguard against case differences between TLC schemas. We used the weather file as downloaded and did not shift any timestamps; the possible one-hour offset for the hours before the Nov 2 clock change is recorded as an untested limitation.
