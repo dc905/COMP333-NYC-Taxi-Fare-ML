@@ -1,7 +1,7 @@
 {
   "generated_utc": "2026-12-05T19:21:02Z",
   "total_runtime_seconds": 1499.76,
-  "team_coordination_note": "Raw-data baseline and step-by-step cleaning/transformation improvement table (results/improvement_table.md) are owned by branch Evaluation-Metrics-Baseline-AdamS.",
+  "team_coordination_note": "The final notebook evaluates all Ridge stages on the same test trips. See results/improvement_table.md.",
   "dataset": {
     "raw_rows": 4181444,
     "out_of_month_removed": 24,

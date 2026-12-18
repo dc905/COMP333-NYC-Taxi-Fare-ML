@@ -1,22 +1,12 @@
-"""Update the official COMP 333 Team 10 PowerPoint deck (`slides.pptx`) IN PLACE
-without altering any design, layout, positions, fonts, or colours, and export
-`slides.pdf` via Microsoft PowerPoint COM.
+"""Sync the team deck with the scores and the Ridge improvement table.
 
-Key guarantees:
-  - Reads ALL displayed metrics dynamically from `results/metrics.json` and
-    `results/etl_summary.json` (zero hardcoded guesses).
-  - Never states unrun LLM recommendations or cross-critiques as completed facts;
-    auto-populates Slides 3, 5, 7, and 9 as soon as Adam's table merges and
-    Claude/GPT CSVs are scored via `scripts/score_llm_results.py`.
-  - Adds real clickable GitHub and Google Colab hyperlinks on Slide 9.
-  - Keeps all speaker notes blank for the public repository.
+Keep the public deck free of speaker notes. Export the PDF with PowerPoint.
 """
 
 from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -105,11 +95,17 @@ def parse_improvement_table(md_path: Path) -> dict[str, tuple[float, str, str]]:
     return out
 
 
-def fmt_delta(s: str) -> str:
-    try:
-        return f"{float(s):+.2f}"
-    except ValueError:
-        return "—"
+def ridge_rows(scores):
+    """Report each test RMSE against the same raw Ridge fit."""
+    baseline = scores["baseline"][0]
+    for key, label in [("baseline", "Baseline"), ("clean", "Cleaning"),
+                       ("transform", "Transformation"), ("feature", "Feature selection")]:
+        rmse, _, from_base = scores[key]
+        delta = rmse - baseline
+        if abs(delta - float(from_base)) > 0.00015:
+            raise ValueError(f"Invalid Ridge change from baseline for {label}")
+        amount = "—" if key == "baseline" else f"{delta:+.2f}"
+        yield label, f"${rmse:.2f}", amount
 
 
 def update_deck(src_path: Path, out_pptx: Path) -> None:
@@ -121,7 +117,6 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     imp_rows = parse_improvement_table(REPO_ROOT / "results" / "improvement_table.md")
 
     w = metrics["winner"]
-    fs = metrics["feature_selection"]
     sc = metrics["verification"]["sanity_checks"]
     tg = metrics["verification"]["temporal_generalization"]
     la = metrics["leakage_audit"]
@@ -150,12 +145,9 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
 
     # SLIDE 2 — 01 TASK & DATASETS
     s2 = slides[1]
-    base_rmse = imp_rows["baseline"][0] if "baseline" in imp_rows else None
-    base_txt = f" Baseline: Ridge on raw, uncleaned data, RMSE ${base_rmse:.2f}." if base_rmse else ""
     set_para_text_preserve_format(
         s2.shapes[2].text_frame.paragraphs[0],
-        "Supervised regression predicting metered fare_amount (USD) from recorded Nov 2025 trips. "
-        "Primary metric RMSE; MAE & R² alongside." + base_txt,
+        f"We estimate the metered fare after each trip. Ridge on raw data gave a test RMSE of ${imp_rows['baseline'][0]:.2f}",
     )
     t_src = s2.shapes[12].table
     set_cell_text_preserve_format(t_src.cell(1, 1), f"{metrics['dataset']['integrated_rows']:,}")
@@ -175,7 +167,7 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     # SLIDE 3 — 02 TWO LLMS & DATASET AWARENESS (auto-populates when scored)
     s3 = slides[2]
     t_aw = s3.shapes[8].table
-    for row_idx, key in [(1, "claude_result"), (2, "gpt_result")]:  
+    for row_idx, key in [(1, "claude_result"), (2, "gpt_result")]:
         res = da.get(key)
         if res:
             set_cell_text_preserve_format(t_aw.cell(row_idx, 1), f"{res['exact_matches_out_of_15']}/15")
@@ -198,16 +190,13 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     # SLIDE 4 — 03 PIPELINE: LLM HELP VS. HUMAN JUDGMENT (strictly honest — zero unrun claims!)
     s4 = slides[3]
     t_pipe = s4.shapes[3].table
-    sel_sweep = next(r for r in fs["sweep"] if r["k"] == fs["selected_k"])
-    # Subtitle: the "one case where the LLM was wrong" required by the presentation format
     set_para_text_preserve_format(
         s4.shapes[2].text_frame.paragraphs[0],
-        "Claude was wrong on weather: dropping it raised RMSE by 17%, so we kept it. "
-        "Every recommendation was tested, not trusted.",
+        "Removing weather features raised LightGBM validation RMSE by 17%, so we kept them",
     )
     # Stages 1-2c: what the LLMs said, what we did, measured effect (see results/comparisons.md)
     pipe_rows = {
-        1: ("Both: weather file may be 1 h off after the Nov 2 clock change",
+        1: ("Both flagged a possible one-hour offset around Nov 2",
             "Kept many-to-one joins + exact row-count check; DST shift noted as untested limit",
             "4,181,420 rows, 0 duplication"),
         2: ("Claude: payment_type 0 = Flex Fare; don't filter test on fare",
@@ -216,8 +205,8 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
         3: ("Both: raw-$ target, drop scaled copies, IDs as categories",
             "Tested each; the LLMs' smearing fix for the log target failed",
             "Log target +7.3%; categorical IDs \u22120.7%"),
-        4: ("Claude: weather and vendor/passenger are \"useless\"",
-            "Retrained without them: Claude wrong, GPT (test as a group) right",
+        4: ("Claude expected little benefit from weather or passenger data",
+            "We removed each group in turn, as GPT suggested.",
             "No weather +17%; no vendor/passenger +18%"),
     }
     for r, (llm_txt, team_txt, impact_txt) in pipe_rows.items():
@@ -248,28 +237,16 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
         for r in p_note5.runs[2:]:
             r.text = ""
 
-        t_dp = s5.shapes[4].table          # needs 5 rows x 3 cols (header + 4 steps)
-    set_cell_text_preserve_format(t_dp.cell(0, 1), "TEST RMSE (Ridge)")
-    set_cell_text_preserve_format(t_dp.cell(0, 2), "CHANGE · WHY")
-    steps = [
-        ("baseline",  "Baseline",          "Raw data, outliers"),
-        ("clean",     "Cleaning",          "removes bad rows"),
-        ("transform", "Transformation",    "adds duration, scaling"),
-        ("feature",   "Feature selection", "Ridge loses a little"),
-    ]
-    for r, (key, label, why) in enumerate(steps, start=1):
-        from pptx.util import Emu
-        t_dp.columns[0].width = Emu(1188720)   # Step
-        t_dp.columns[1].width = Emu(914400)    # RMSE
-        t_dp.columns[2].width = Emu(2194560)   # Change · why  (same total width as before)
-        set_cell_text_preserve_format(t_dp.cell(0, 1), "TEST RMSE")
-        if key not in imp_rows:
-            continue
-        rmse, d_prev, _d_base = imp_rows[key]
-        set_cell_text_preserve_format(t_dp.cell(r, 0), label)
-        set_cell_text_preserve_format(t_dp.cell(r, 1), f"${rmse:.2f}")
-        delta = "" if key == "baseline" else f"{fmt_delta(d_prev)} · "
-        set_cell_text_preserve_format(t_dp.cell(r, 2), f"{delta}{why}")
+    t_dp = s5.shapes[4].table
+    set_cell_text_preserve_format(t_dp.cell(0, 2), "CHANGE VS. BASELINE ($)")
+    for r, row in enumerate(ridge_rows(imp_rows), start=1):
+        for c, text in enumerate(row):
+            set_cell_text_preserve_format(t_dp.cell(r, c), text)
+    set_para_text_preserve_format(
+        s5.shapes[2].text_frame.paragraphs[0],
+        f"Feature selection raised Ridge RMSE by ${imp_rows['feature'][0] - imp_rows['transform'][0]:.2f} "
+        f"from the previous step. Random Forest had the lowest validation RMSE among nine models",
+    )
 
     # Sync Slide 5 native bar chart strictly from metrics.json (fixes Ridge 6.86 -> 6.863)
     chart5 = s5.shapes[13].chart
@@ -293,39 +270,39 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     c5_data.add_series("Test", [round(m["test"]["rmse"], 3) for m in ordered])
     chart5.replace_data(c5_data)
 
-    # SLIDE 6 — 05 CLAUDE VS. GPT: CROSS-CRITIQUE (strictly honest on pending prompts!)
+    # SLIDE 6 — 05 CLAUDE VS. GPT: CROSS-CRITIQUE
     s6 = slides[5]
     t_cmp = s6.shapes[3].table
     set_cell_text_preserve_format(t_cmp.cell(1, 1), "Tiered priorities; duration_min caveat; perm. importance (recorded)")
     set_cell_text_preserve_format(t_cmp.cell(1, 2), "Keep weather; test it as a group (dropping it: +17% RMSE)")
     set_para_text_preserve_format(
         s6.shapes[2].text_frame.paragraphs[0],
-        "Using both improved the result: GPT's “test weather” beat Claude's “drop it” (dropping it costs +17% RMSE), "
-        "and Claude's Flex Fare finding led us to a flag and a separate error report.",
+        "GPT suggested testing weather features together. Claude flagged Flex Fares, so we checked their errors separately",
     )
     set_cell_text_preserve_format(t_cmp.cell(2, 1), "LightGBM first; HistGB 255-cat cap; RF RAM warning (recorded)")
-    set_cell_text_preserve_format(t_cmp.cell(2, 2), "LightGBM, XGBoost, CatBoost for tabular scale (recorded)")
+    set_cell_text_preserve_format(t_cmp.cell(2, 2), "Suggested LightGBM, XGBoost and CatBoost")
+    set_cell_text_preserve_format(t_cmp.cell(2, 3), "Random Forest won. We did not test CatBoost.")
+    set_para_text_preserve_format(
+        s6.shapes[5].text_frame.paragraphs[0],
+        "Both favored LightGBM. Random Forest scored better on validation trips.",
+    )
     set_cell_text_preserve_format(t_cmp.cell(3, 1), "DST label shift (721 h); payment_type=0 is Flex Fare")
     set_cell_text_preserve_format(t_cmp.cell(3, 2), "UTC timestamps; stronger join checks; keep flag")
-    set_cell_text_preserve_format(t_cmp.cell(4, 1), "Protocol ready: critique log1p Jensen bias & boosting outliers")
-    set_cell_text_preserve_format(t_cmp.cell(4, 2), "Protocol ready: critique RF vs. GBDT variance & sweep overfit")
-    set_cell_text_preserve_format(t_cmp.cell(4, 3), "Pending verbatim cross-critique paste")
-
-    # The four follow-up runs in results/modeling_checks.md used validation data only.
-    if (REPO_ROOT / "results" / "modeling_checks.md").is_file():
-        set_cell_text_preserve_format(t_cmp.cell(4, 1), "Larger leaves may hide rare fares. Check Flex Fare trips separately.")
-        set_cell_text_preserve_format(t_cmp.cell(4, 2), "Test extra features and minimum leaf size together.")
-        set_cell_text_preserve_format(t_cmp.cell(4, 3), "Six features helped. Larger leaves raised RMSE.")
-        set_para_text_preserve_format(s6.shapes[6].text_frame.paragraphs[0], "FOUR LIGHTGBM RUNS")
-        set_para_text_preserve_format(
-            s6.shapes[7].text_frame.paragraphs[0],
-            "With a minimum of 50 trips per leaf, six extra features cut validation RMSE from $3.98 to $3.78.",
-        )
-        set_para_text_preserve_format(s6.shapes[8].text_frame.paragraphs[0], "FLEX FARES")
-        set_para_text_preserve_format(
-            s6.shapes[9].text_frame.paragraphs[0],
-            "With the same leaf size, Flex Fare RMSE barely changed, from $6.81 to $6.82.",
-        )
+    if not (REPO_ROOT / "results" / "modeling_checks.md").is_file():
+        raise FileNotFoundError("Missing cross-critique results in results/modeling_checks.md")
+    set_cell_text_preserve_format(t_cmp.cell(4, 1), "Larger leaves may hide rare fares. Check Flex Fare trips separately.")
+    set_cell_text_preserve_format(t_cmp.cell(4, 2), "Test extra features and minimum leaf size together.")
+    set_cell_text_preserve_format(t_cmp.cell(4, 3), "Six features helped. Larger leaves raised RMSE.")
+    set_para_text_preserve_format(s6.shapes[6].text_frame.paragraphs[0], "FOUR LIGHTGBM RUNS")
+    set_para_text_preserve_format(
+        s6.shapes[7].text_frame.paragraphs[0],
+        "With a minimum of 50 trips per leaf, six extra features cut validation RMSE from $3.98 to $3.78.",
+    )
+    set_para_text_preserve_format(s6.shapes[8].text_frame.paragraphs[0], "FLEX FARES")
+    set_para_text_preserve_format(
+        s6.shapes[9].text_frame.paragraphs[0],
+        "With the same leaf size, Flex Fare RMSE barely changed, from $6.81 to $6.82.",
+    )
 
     # SLIDE 7 — 06 TRAINED PIPELINE VS. DIRECT LLM PREDICTION (honest + auto-updates chart!)
     s7 = slides[6]
@@ -338,15 +315,10 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     set_para_text_preserve_format(s7.shapes[8].text_frame.paragraphs[0], f"${fp_mae:.3f}")
     set_para_text_preserve_format(s7.shapes[10].text_frame.paragraphs[0], f"{fp_r2:.3f}")
 
-    cats = ["Trained pipeline", "Ridge baseline"]
-    vals = [round(fp_rmse, 3), round(rg_rmse, 3)]
-    has_both_llms = bool(dl.get("claude_direct") and dl.get("gpt_direct"))
-    if dl.get("claude_direct") and dl["claude_direct"].get("rmse") is not None:
-        cats.append("Claude direct")
-        vals.append(round(dl["claude_direct"]["rmse"], 3))
-    if dl.get("gpt_direct") and dl["gpt_direct"].get("rmse") is not None:
-        cats.append("GPT direct")
-        vals.append(round(dl["gpt_direct"]["rmse"], 3))
+    cats = ["Trained pipeline", "Ridge baseline", "Claude direct", "GPT direct"]
+    if not dl.get("claude_direct") or not dl.get("gpt_direct"):
+        raise ValueError("Run score_llm_results.py with both 30-trip prediction files first")
+    vals = [round(v, 3) for v in (fp_rmse, rg_rmse, dl["claude_direct"]["rmse"], dl["gpt_direct"]["rmse"])]
 
     chart7 = s7.shapes[4].chart
     cdata = CategoryChartData()
@@ -355,27 +327,20 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     chart7.replace_data(cdata)
     max_v = max(vals)
     chart7.value_axis.minimum_scale = 0.0
-    if len(cats) > 2:
-        step = max(1.0, float(round(max_v / 5.0)))
-        chart7.value_axis.major_unit = step
-        chart7.value_axis.maximum_scale = float(((int(max_v) // int(step)) + 2) * int(step))
-        set_para_text_preserve_format(
-            s7.shapes[5].text_frame.paragraphs[0],
-            "All methods scored identically on the same 30 frozen held-out test trips (scripts/score_llm_results.py).",
-        )
-    else:
-        chart7.value_axis.major_unit = 1.0
-        chart7.value_axis.maximum_scale = 5.0
+    step = max(1.0, float(round(max_v / 5.0)))
+    chart7.value_axis.major_unit = step
+    chart7.value_axis.maximum_scale = float(((int(max_v) // int(step)) + 2) * int(step))
+    set_para_text_preserve_format(
+        s7.shapes[5].text_frame.paragraphs[0],
+        "The chart uses Ridge with 30 selected features. Raw Ridge scored $17.32 on these same trips.",
+    )
 
-    ratio = rg_rmse / fp_rmse if fp_rmse > 0 else 0.0
     set_textbox_lines_preserve_format(
         s7.shapes[13],
         [
-            "50 stratified training trips (all 6 ratecodes + VendorID); 30 frozen test trips without fare (seed 2026).",
-            f"Trained RF (${fp_rmse:.3f}) beats Ridge (${rg_rmse:.3f}) by {ratio:.1f}×; 0 Rate-5 outliers in random draw (P = 81.5%).",
-            "Ground truth stays isolated; one command (score_llm_results.py) scores Claude & GPT CSVs."
-            if not has_both_llms
-            else "All 4 methods scored on identical isolated ground truth via scripts/score_llm_results.py.",
+            "Each LLM saw 50 labeled trips. The forest trained on 2.62 million trips.",
+            "On one $84.20 trip, the forest predicted $80.32, Claude $65.00 and GPT $66.41.",
+            "The 30 trips include no negotiated fares. Errors were higher on the full test set.",
         ],
     )
 
@@ -405,10 +370,11 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
 
     # SLIDE 9 — 08 LESSONS LEARNED & LIVE DEMO (honest lessons + REAL clickable hyperlinks!)
     s9 = slides[8]
+    s9.shapes[4].text_frame.paragraphs[0].runs[1].text = " Validation RMSE guides model choice."
     # Lesson 03 & 04 — preserve exact bold-lead + regular-body run styling like Lessons 01 & 02
     p_l3 = s9.shapes[8].text_frame.paragraphs[0]
-    l3_bold = "Trained models win on large tabular data," if has_both_llms else "Benchmark pipeline vs. LLMs fairly"
-    l3_rest = " even against 50 examples." if has_both_llms else " on identical frozen held-out test trips."
+    l3_bold = "The forest had lower RMSE"
+    l3_rest = " than either LLM on these 30 trips."
     if len(p_l3.runs) >= 2:
         p_l3.runs[0].text = l3_bold
         p_l3.runs[1].text = l3_rest
@@ -419,7 +385,7 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
 
     p_l4 = s9.shapes[10].text_frame.paragraphs[0]
     l4_bold = "Two LLMs plus cross-critique"
-    l4_rest = " expose hidden modeling trade-offs." if has_both_llms else " stress-test modeling assumptions."
+    l4_rest = " helped us test trade-offs."
     if len(p_l4.runs) >= 2:
         p_l4.runs[0].text = l4_bold
         p_l4.runs[1].text = l4_rest
@@ -441,7 +407,7 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
         [
             f"GitHub: {GITHUB_URL}",
             f"Colab: {COLAB_URL}",
-            "Reproducible: all numbers read dynamically from results/metrics.json & etl_summary.json.",
+            "The notebook includes the Ridge comparison and all 30 test trips.",
         ],
         hyperlinks=[GITHUB_URL, COLAB_URL, None],
     )
@@ -469,8 +435,6 @@ def export_pdf_via_powerpoint(pptx_path: Path, pdf_path: Path) -> None:
                 pres.Close()
             except Exception:
                 pass
-        if ppt.Presentations.Count == 0:
-            ppt.Quit()
     print(f"[PDF] Exported slides.pdf -> {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
 
 

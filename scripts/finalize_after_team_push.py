@@ -1,7 +1,6 @@
 """One-command finalization runner for COMP 333 Team 10.
 
-Run this after Adam merges `results/improvement_table.md` and Members 1/3/4/5/6
-save their verbatim Claude & GPT responses and 4 CSV files:
+Check all required logs and predictions, then run:
 
     python scripts/finalize_after_team_push.py
 
@@ -9,7 +8,7 @@ It automatically:
   1. Checks which verbatim LLM logs & CSVs are present vs. still pending
   2. Runs `scripts/score_llm_results.py` (scores 30-trip & 5-row CSVs -> metrics.json + chart 07)
   3. Runs `scripts/update_official_slides.py` (syncs Slides 3, 5, 7, 9 -> slides.pptx + slides.pdf)
-  4. Runs `scripts/verify_pipeline.py` (all 17 automated checks -> verification_report.md)
+  4. Runs `scripts/verify_pipeline.py` (automated checks -> verification_report.md)
 """
 
 from __future__ import annotations
@@ -54,12 +53,11 @@ def check_team_artifacts() -> None:
     for owner, rel in EXPECTED_TEAM_ARTIFACTS:
         fp = REPO_ROOT / rel
         if rel == "results/improvement_table.md":
-            # Filled only if Cleaning row has a number
-            txt = fp.read_text(encoding="utf-8") if fp.exists() else ""
-            ready = any(
-                "clean" in ln.lower() and any(ch.isdigit() for ch in ln)
-                for ln in txt.splitlines()
-            )
+            from update_official_slides import parse_improvement_table, ridge_rows
+            scores = parse_improvement_table(fp)
+            ready = all(k in scores for k in ("baseline", "clean", "transform", "feature"))
+            if ready:
+                list(ridge_rows(scores))  # Validate all three changes against raw Ridge.
         else:
             ready = fp.exists() and fp.stat().st_size > 20
         if ready:
@@ -69,6 +67,8 @@ def check_team_artifacts() -> None:
             pending.append((owner, rel))
             print(f"  [PENDING] {owner:<18s} | {rel}")
     print(f"Summary: {present}/{len(EXPECTED_TEAM_ARTIFACTS)} team LLM/baseline files ready.\n")
+    if pending:
+        raise SystemExit("Missing team files. No scores or slides were overwritten.")
 
 
 def run_step(label: str, script_rel: str) -> None:
@@ -81,7 +81,7 @@ def main() -> None:
     check_team_artifacts()
     run_step("2. Score Verbatim LLM CSVs", "scripts/score_llm_results.py")
     run_step("3. Auto-Sync Official Slides & Export PDF", "scripts/update_official_slides.py")
-    run_step("4. Run Full 17-Check Verification Suite", "scripts/verify_pipeline.py")
+    run_step("4. Run Verification Suite", "scripts/verify_pipeline.py")
     print("[DONE] Pipeline, slides, and verification report are fully synchronized.")
 
 

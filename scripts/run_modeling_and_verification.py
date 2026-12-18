@@ -1,10 +1,7 @@
 """End-to-end leakage-free feature selection, multi-model training, verification,
 and LLM-benchmark export for COMP 333 NYC Yellow Taxi Fare Prediction.
 
-Note on team branch coordination:
-- The raw-data baseline & step-by-step data-prep improvement table (Evaluation metric +
-  Baseline and improvement) are owned by Adam Sleiman's branch
-  `Evaluation-Metrics-Baseline-AdamS` and are intentionally NOT overwritten here.
+The final notebook computes the Ridge baseline and preparation scores separately.
 - This script owns everything else in Phase 2: leakage-free preprocessing, feature
   selection (gain + permutation importance), multi-model comparison (Ridge, LightGBM,
   HistGB, XGBoost, Random Forest, FLAML AutoML), full verification suite (leakage audit,
@@ -864,10 +861,7 @@ def main() -> None:
     metrics_payload = {
         "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "total_runtime_seconds": total_elapsed,
-        "team_coordination_note": (
-            "Raw-data baseline and step-by-step cleaning/transformation improvement table "
-            "(results/improvement_table.md) are owned by branch Evaluation-Metrics-Baseline-AdamS."
-        ),
+        "team_coordination_note": "The final notebook evaluates all Ridge stages on the same test trips. See results/improvement_table.md.",
         "dataset": int_stats,
         "splits": {
             "seed_test": 42,

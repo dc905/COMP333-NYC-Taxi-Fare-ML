@@ -1,6 +1,6 @@
 # Verification & Reproducibility Report
 
-Generated automatically by `scripts/verify_pipeline.py` — **17/17 automated checks PASSED** (0 skipped).
+**21/21 checks passed** (0 skipped). This audit checks saved notebook outputs. It does not check Colab permissions.
 
 ## 1. Automated Audit Summary
 
@@ -17,12 +17,16 @@ Generated automatically by `scripts/verify_pipeline.py` — **17/17 automated ch
 | Evaluation Consistency | Zero NaNs, infs, and negative fare predictions | **PASS** | n_test=728,475; within ±$1=77.63%, ±$2=87.05%, ±$5=95.05% |
 | Frozen Benchmarks | Direct LLM files isolated, stratified (all 6 ratecodes) & VendorID included | **PASS** | 50 train rows covering ratecodes [1, 2, 3, 4, 5, 99]; 30 test rows without fare_amount; 100% trip_id match |
 | Frozen Benchmarks | Dataset-Awareness 5-row masked files verified | **PASS** | All 15 target cells (5 rows × fare/tip/total) verified '[MASKED]' |
+| LLM results | CLAUDE scores match metrics.json | **PASS** | 30-trip RMSE $4.4327, 3/15 masked values |
+| LLM results | GPT scores match metrics.json | **PASS** | 30-trip RMSE $5.7177, 0/15 masked values |
+| LLM results | Cross-critique files and experiment report present | **PASS** | 3/3 nonempty files |
 | ETL Warehouse | SQLite star-schema tables & row counts | **PASS** | All 9 SQLite tables match etl_summary.json |
 | Model Inference | Live demo predictions pass NYC tariff sanity bounds | **PASS** | Midtown→SoHo=$15.32, Midtown→JFK=$70.00, Midtown→EWR=$85.80 |
-| Notebook | Colab modeling notebook executed with zero errors | **PASS** | 7/7 code cells have outputs; 0 error outputs |
+| Notebook | Saved notebook ran in order with zero errors | **PASS** | 9/9 code cells have outputs, 0 errors, sequential execution: True |
 | Repo Hygiene | slides.pptx contains zero personal speaker notes | **PASS** | 9 slides, 0 speaker-note chars, slides.pdf present |
 | Repo Hygiene | Zero leaked local machine paths or personal emails in tracked files | **PASS** | 0 local paths, 0 personal emails across all tracked code/docs/notebooks |
-| Repo Hygiene | Adam's parallel branch scope untouched | **PASS** | 0 diffs vs main on COMP_333_-_NYC_Taxi_Analysis.ipynb and results/improvement_table.md |
+| Ridge | Test RMSE and changes from raw baseline | **PASS** | Notebook agrees with the improvement table: True. Slide 5 agrees: True. |
+| Notebook | Five methods on the same 30 trips | **PASS** | Raw and selected Ridge, forest and both LLMs |
 
 ## 2. Generalization & Overfitting Summary
 
@@ -55,12 +59,13 @@ Generated automatically by `scripts/verify_pipeline.py` — **17/17 automated ch
 ## 5. Methodological Diagnostics & Limitations (Full Transparency)
 
 1. **Post-trip recorded-trip scope:** Per Phase 1 Section A, `trip_distance`, `duration_min`, and `RatecodeID` are recorded trip attributes (meter reconstruction); pre-trip deployment would require routing-API estimates for distance and duration.
-2. **Hourly weather fingerprinting on random splits:** Because `weather_hourly.csv` has 720 unique hourly rows, continuous weather triples (`temperature_2m`, `relative_humidity_2m`, `wind_speed_10m`) act as soft timestamp identifiers on a random split — explaining why humidity ranks high in validation permutation importance (`0.0602`) and why chronological Thanksgiving-week RMSE rises by `+7.65%` (`$3.8918 → $4.1894`) on unseen hours.
-3. **Target-space & model-comparison nuances:** On identical 400-tree LightGBM hyperparameters, raw-USD training (`$4.1173` test) outperformed `log1p` training (`$4.3826` test) because Jensen's inequality introduces downward retransformation bias (`residual_mean_usd = -$0.2921`). Additionally, `PULocationID`/`DOLocationID` were kept as integer columns (deep Random Forest trees can partition high-cardinality integers more finely than depth-capped GBDTs, while FLAML's 5-min budget on 2.62M rows constrained it to `log_max_bin=6` / `num_leaves=14`).
-4. **Collinear scaled copies:** Retaining both raw and standardized copies (`duration_min` + `duration_min_std`, weather raw + `_std`) splits split-gain and permutation importance across duplicates and pushes `RatecodeID` / `rate_2` past `k=10` in the top-k sweep.
-5. **30-trip benchmark small-N variance:** The unbiased `seed=2026` draw of 30 held-out trips happened to draw 0 Negotiated (`RatecodeID=5`, `0.68%` prevalence → `P(0 in 30) = 81.5%`) outliers, explaining why Random Forest achieves `$0.9950` RMSE on those 30 trips vs. `$3.8918` across all 728,475 test trips.
+2. **Time split.** Weather measurements may identify hours in the random split. The trip mix and training size also changed in the temporal split, so this comparison cannot isolate a holiday effect.
+3. **Target transformation.** The two 400-tree LightGBM models scored $4.1173 (raw dollars) and $4.3826 (log fares) on test trips. The separate [feature study](comparisons.md) used 300 trees.
+4. **Correlated inputs.** Some raw and standardized features contain the same information. Their individual importance can be hard to interpret.
+5. **Sample size.** None of the 30 trips had negotiated fares. This small sample represents only a subset of the full test set.
 
-## 6. Pending LLM Verification Items (Tracked Separately)
+## 6. LLM checks
 
-- Dataset-Awareness 5-row masked test (Claude & GPT fresh chats) → run `prompts/dataset_awareness/prompt_dataset_awareness.md` and score via `python scripts/score_llm_results.py`.
-- Two-LLM Cross-Critique (`prompts/cross_critique_protocol.md`) → save verbatim outputs to `prompts/3_modeling/critique_claude_on_gpt.md` and `critique_gpt_on_claude.md`.
+The audit compares the 30-trip predictions and five masked trips with the saved scores above. Five similar trips cannot establish whether either model memorized the dataset.
+
+The [Claude review](../prompts/3_modeling/critique_claude_on_gpt.md) and [GPT review](../prompts/3_modeling/critique_gpt_on_claude.md) led to [four validation runs](modeling_checks.md). They did not change the official test ranking.
