@@ -1036,8 +1036,78 @@
       "n_rows": 30,
       "neg_predictions": 0
     },
-    "claude_direct": null,
-    "gpt_direct": null,
+    "claude_direct": {
+      "rmse": 4.4327,
+      "mae": 2.2877,
+      "r2": 0.9437,
+      "n_rows": 30,
+      "neg_predictions": 0,
+      "worst_3_trips": [
+        {
+          "trip_id": 2791897,
+          "RatecodeID": 4.0,
+          "trip_distance": 13.9,
+          "duration_min": 37.3,
+          "actual_fare_amount": 84.2,
+          "predicted_fare_usd": 65.0,
+          "abs_err": 19.2
+        },
+        {
+          "trip_id": 3705404,
+          "RatecodeID": null,
+          "trip_distance": 3.39,
+          "duration_min": 18.75,
+          "actual_fare_amount": 17.64,
+          "predicted_fare_usd": 10.16,
+          "abs_err": 7.48
+        },
+        {
+          "trip_id": 3439357,
+          "RatecodeID": null,
+          "trip_distance": 2.25,
+          "duration_min": 19.35,
+          "actual_fare_amount": 1.81,
+          "predicted_fare_usd": 9.0,
+          "abs_err": 7.19
+        }
+      ]
+    },
+    "gpt_direct": {
+      "rmse": 5.7177,
+      "mae": 2.879,
+      "r2": 0.9063,
+      "n_rows": 30,
+      "neg_predictions": 0,
+      "worst_3_trips": [
+        {
+          "trip_id": 2791897,
+          "RatecodeID": 4.0,
+          "trip_distance": 13.9,
+          "duration_min": 37.3,
+          "actual_fare_amount": 84.2,
+          "predicted_fare_usd": 66.41,
+          "abs_err": 17.79
+        },
+        {
+          "trip_id": 3439357,
+          "RatecodeID": null,
+          "trip_distance": 2.25,
+          "duration_min": 19.35,
+          "actual_fare_amount": 1.81,
+          "predicted_fare_usd": 18.01,
+          "abs_err": 16.2
+        },
+        {
+          "trip_id": 4137317,
+          "RatecodeID": null,
+          "trip_distance": 2.5,
+          "duration_min": 18.02,
+          "actual_fare_amount": 2.64,
+          "predicted_fare_usd": 18.05,
+          "abs_err": 15.41
+        }
+      ]
+    },
     "train_context_rows": 50,
     "train_context_ratecode_counts": {
       "1": 32,

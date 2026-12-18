@@ -83,25 +83,33 @@ def clear_all_notes(prs: Presentation) -> None:
             slide.notes_slide.notes_text_frame.text = ""
 
 
-def parse_improvement_table(md_path: Path) -> dict[str, tuple[str, str, str]]:
-    """Parse numeric Cleaning & Transformation rows from results/improvement_table.md if filled."""
-    out: dict[str, tuple[str, str, str]] = {}
+def parse_improvement_table(md_path: Path) -> dict[str, tuple[float, str, str]]:
+    """Rows: Step | RMSE | Delta vs previous | Delta vs baseline."""
+    out = {}
     if not md_path.exists():
         return out
-    num_re = re.compile(r"\d+(?:\.\d+)?")
     for line in md_path.read_text(encoding="utf-8").splitlines():
         if not line.strip().startswith("|"):
             continue
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 4:
-            step = cells[0].lower()
-            base_v, new_v, delta_v = cells[1], cells[2], cells[3]
-            if num_re.search(base_v) and num_re.search(new_v):
-                if "clean" in step:
-                    out["cleaning"] = (base_v, new_v, delta_v)
-                elif "transform" in step:
-                    out["transformation"] = (base_v, new_v, delta_v)
+        if len(cells) < 4:
+            continue
+        try:
+            rmse = float(cells[1])
+        except ValueError:
+            continue  # header and separator rows
+        step = cells[0].lower()
+        for key in ("baseline", "clean", "transform", "feature"):
+            if step.startswith(key):
+                out[key] = (rmse, cells[2], cells[3])
     return out
+
+
+def fmt_delta(s: str) -> str:
+    try:
+        return f"{float(s):+.2f}"
+    except ValueError:
+        return "—"
 
 
 def update_deck(src_path: Path, out_pptx: Path) -> None:
@@ -142,9 +150,12 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
 
     # SLIDE 2 — 01 TASK & DATASETS
     s2 = slides[1]
+    base_rmse = imp_rows["baseline"][0] if "baseline" in imp_rows else None
+    base_txt = f" Baseline: Ridge on raw, uncleaned data, RMSE ${base_rmse:.2f}." if base_rmse else ""
     set_para_text_preserve_format(
         s2.shapes[2].text_frame.paragraphs[0],
-        "Supervised regression predicting metered fare_amount (USD) from recorded Nov 2025 trips (Phase 1 scope). Primary metric RMSE; MAE & R² alongside.",
+        "Supervised regression predicting metered fare_amount (USD) from recorded Nov 2025 trips. "
+        "Primary metric RMSE; MAE & R² alongside." + base_txt,
     )
     t_src = s2.shapes[12].table
     set_cell_text_preserve_format(t_src.cell(1, 1), f"{metrics['dataset']['integrated_rows']:,}")
@@ -237,19 +248,28 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
         for r in p_note5.runs[2:]:
             r.text = ""
 
-    t_dp = s5.shapes[4].table
-    if "cleaning" in imp_rows:
-        b_v, n_v, d_v = imp_rows["cleaning"]
-        set_cell_text_preserve_format(t_dp.cell(1, 1), b_v)
-        set_cell_text_preserve_format(t_dp.cell(1, 2), f"{n_v} ({d_v})" if d_v else n_v)
-    if "transformation" in imp_rows:
-        b_v, n_v, d_v = imp_rows["transformation"]
-        set_cell_text_preserve_format(t_dp.cell(2, 1), b_v)
-        set_cell_text_preserve_format(t_dp.cell(2, 2), f"{n_v} ({d_v})" if d_v else n_v)
-    full_k_val = fs["sweep"][-1]["val_rmse"]
-    set_cell_text_preserve_format(t_dp.cell(3, 0), f"Features {fs['total_engineered_features']} → {fs['selected_k']} (val)")
-    set_cell_text_preserve_format(t_dp.cell(3, 1), f"${full_k_val:.3f}")
-    set_cell_text_preserve_format(t_dp.cell(3, 2), f"${sel_sweep['val_rmse']:.3f} ({sel_sweep['delta_vs_all_pct']:+.3f}%)")
+        t_dp = s5.shapes[4].table          # needs 5 rows x 3 cols (header + 4 steps)
+    set_cell_text_preserve_format(t_dp.cell(0, 1), "TEST RMSE (Ridge)")
+    set_cell_text_preserve_format(t_dp.cell(0, 2), "CHANGE · WHY")
+    steps = [
+        ("baseline",  "Baseline",          "Raw data, outliers"),
+        ("clean",     "Cleaning",          "removes bad rows"),
+        ("transform", "Transformation",    "adds duration, scaling"),
+        ("feature",   "Feature selection", "Ridge loses a little"),
+    ]
+    for r, (key, label, why) in enumerate(steps, start=1):
+        from pptx.util import Emu
+        t_dp.columns[0].width = Emu(1188720)   # Step
+        t_dp.columns[1].width = Emu(914400)    # RMSE
+        t_dp.columns[2].width = Emu(2194560)   # Change · why  (same total width as before)
+        set_cell_text_preserve_format(t_dp.cell(0, 1), "TEST RMSE")
+        if key not in imp_rows:
+            continue
+        rmse, d_prev, _d_base = imp_rows[key]
+        set_cell_text_preserve_format(t_dp.cell(r, 0), label)
+        set_cell_text_preserve_format(t_dp.cell(r, 1), f"${rmse:.2f}")
+        delta = "" if key == "baseline" else f"{fmt_delta(d_prev)} · "
+        set_cell_text_preserve_format(t_dp.cell(r, 2), f"{delta}{why}")
 
     # Sync Slide 5 native bar chart strictly from metrics.json (fixes Ridge 6.86 -> 6.863)
     chart5 = s5.shapes[13].chart
@@ -277,7 +297,12 @@ def update_deck(src_path: Path, out_pptx: Path) -> None:
     s6 = slides[5]
     t_cmp = s6.shapes[3].table
     set_cell_text_preserve_format(t_cmp.cell(1, 1), "Tiered priorities; duration_min caveat; perm. importance (recorded)")
-    set_cell_text_preserve_format(t_cmp.cell(1, 2), "Partner prompt ready for collinearity & top-k sweep (pending)")
+    set_cell_text_preserve_format(t_cmp.cell(1, 2), "Keep weather; test it as a group (dropping it: +17% RMSE)")
+    set_para_text_preserve_format(
+        s6.shapes[2].text_frame.paragraphs[0],
+        "Using both improved the result: GPT's “test weather” beat Claude's “drop it” (dropping it costs +17% RMSE), "
+        "and Claude's Flex Fare finding led us to a flag and a separate error report.",
+    )
     set_cell_text_preserve_format(t_cmp.cell(2, 1), "LightGBM first; HistGB 255-cat cap; RF RAM warning (recorded)")
     set_cell_text_preserve_format(t_cmp.cell(2, 2), "LightGBM, XGBoost, CatBoost for tabular scale (recorded)")
     set_cell_text_preserve_format(t_cmp.cell(3, 1), "DST label shift (721 h); payment_type=0 is Flex Fare")
