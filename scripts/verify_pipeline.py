@@ -1,7 +1,7 @@
 """Automated verification, reproducibility, leakage, privacy, and artifact consistency
 suite for COMP 333 Final Project (Team 10 — NYC Yellow Taxi Fare Prediction).
 
-Verifies all non-LLM verification requirements programmatically:
+Checks the saved outputs and independently scores the four prediction files:
   1. Reproducibility & strict RFC 8259 JSON validity (no bare NaN/Infinity)
   2. Data leakage audit (0/13 bill cols, train-only scaler, disjoint splits)
   3. Evaluation consistency across all 9 models, temporal split & frozen LLM CSVs
@@ -10,7 +10,7 @@ Verifies all non-LLM verification requirements programmatically:
   6. Live model inference sanity (standard, JFK $70 flat, EWR trips)
   7. Notebook execution completeness (zero cell errors, all code cells executed)
   8. Repo hygiene & privacy: 0 speaker notes in slides.pptx, 0 personal emails,
-     0 leaked local machine paths (including inside .ipynb outputs), Adam's files untouched
+     0 leaked local machine paths (including inside .ipynb outputs), Ridge results consistent with the notebook
 
 Generates `results/verification_report.md` directly from verified checks.
 """
@@ -33,6 +33,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "notebooks"))
 
 from taxi_pipeline import LEAKAGE_COLUMNS, assert_no_leakage  # noqa: E402
+from score_llm_results import score_awareness_file, score_direct_file  # noqa: E402
+from update_official_slides import parse_improvement_table, ridge_rows  # noqa: E402
 
 
 def strict_load_json(path: Path) -> dict:
@@ -212,6 +214,31 @@ def run_all_checks() -> tuple[list[dict], dict]:
         "All 15 target cells (5 rows × fare/tip/total) verified '[MASKED]'",
     )
 
+    # Re-score the saved responses without modifying the CSVs or metrics.json.
+    for model in ("claude", "gpt"):
+        direct = score_direct_file(g30, d_dir / f"{model}_predictions_30.csv", model)
+        aware = score_awareness_file(gt5, a_dir / f"{model}_guesses_5.csv", model)
+        matches = (
+            direct is not None and aware is not None
+            and direct == metrics["direct_llm_prediction"].get(f"{model}_direct")
+            and aware == metrics["dataset_awareness"].get(f"{model}_result")
+        )
+        record(
+            "LLM results", f"{model.upper()} scores match metrics.json",
+            "PASS" if matches else "FAIL",
+            f"30-trip RMSE ${direct['rmse']:.4f}, {aware['exact_matches_out_of_15']}/15 masked values"
+            if matches else "Missing predictions or scores differ from the stored metrics",
+        )
+
+    evidence = [
+        "prompts/3_modeling/critique_claude_on_gpt.md",
+        "prompts/3_modeling/critique_gpt_on_claude.md",
+        "results/modeling_checks.md",
+    ]
+    found = sum((REPO_ROOT / f).is_file() and (REPO_ROOT / f).stat().st_size > 20 for f in evidence)
+    record("LLM results", "Cross-critique files and experiment report present",
+           "PASS" if found == len(evidence) else "FAIL", f"{found}/{len(evidence)} nonempty files")
+
     # 5. SQLite ETL Warehouse Integrity (optional if gitignored local DB absent)
     db_path = data_dir / "nyc_taxi_etl.db"
     if db_path.exists():
@@ -277,11 +304,12 @@ def run_all_checks() -> tuple[list[dict], dict]:
     code_cells = [c for c in nb["cells"] if c["cell_type"] == "code"]
     errs = [o for c in code_cells for o in c.get("outputs", []) if o.get("output_type") == "error"]
     with_out = sum(1 for c in code_cells if c.get("outputs"))
+    sequential = [c.get("execution_count") for c in code_cells] == list(range(1, len(code_cells) + 1))
     record(
         "Notebook",
-        "Colab modeling notebook executed with zero errors",
-        "PASS" if (len(errs) == 0 and with_out == len(code_cells)) else "FAIL",
-        f"{with_out}/{len(code_cells)} code cells have outputs; {len(errs)} error outputs",
+        "Saved notebook ran in order with zero errors",
+        "PASS" if code_cells and sequential and not errs and with_out == len(code_cells) else "FAIL",
+        f"{with_out}/{len(code_cells)} code cells have outputs, {len(errs)} errors, sequential execution: {sequential}",
     )
 
     # 8. Repo Hygiene & Privacy Scans
@@ -306,25 +334,41 @@ def run_all_checks() -> tuple[list[dict], dict]:
         else f"paths={path_hits}, emails={email_hits}",
     )
 
-    base_ref = "main"
-    check_ref = subprocess.run(
-        ["git", "-C", str(REPO_ROOT), "rev-parse", "--verify", "main"],
-        capture_output=True,
+    # Check the actual saved outputs. An old notebook with NaN placeholders must fail.
+    outputs = []
+    for cell in code_cells:
+        parts = []
+        for o in cell.get("outputs", []):
+            parts.append("".join(o.get("text", o.get("data", {}).get("text/plain", []))))
+        outputs.append("\n".join(parts))
+    scores = parse_improvement_table(results_dir / "improvement_table.md")
+    rows = list(ridge_rows(scores))
+    summary = next((o for o in outputs if "Change from baseline (USD)" in o), "")
+    ridge_ok = all(
+        f"{stage} test RMSE = ${scores[key][0]:.4f}" in "\n".join(outputs)
+        and f"{float(scores[key][2]):.4f}" in summary
+        for key, stage in zip(("baseline", "clean", "transform", "feature"),
+                              ("Baseline", "Cleaning", "Transformation", "Feature selection"))
     )
-    if check_ref.returncode != 0:
-        base_ref = "origin/main"
-    adam_diff = subprocess.check_output(
-        [
-            "git", "-C", str(REPO_ROOT), "diff", "--name-only", base_ref, "--",
-            "notebooks/COMP_333_-_NYC_Taxi_Analysis.ipynb", "results/improvement_table.md",
+    table = prs.slides[4].shapes[4].table
+    slide_ok = all(table.cell(r, c).text.strip() == value
+                   for r, values in enumerate(rows, 1) for c, value in enumerate(values))
+    record("Ridge", "Test RMSE and changes from raw baseline",
+           "PASS" if ridge_ok and slide_ok else "FAIL",
+           f"Notebook agrees with the improvement table: {ridge_ok}. Slide 5 agrees: {slide_ok}.")
+
+    direct_output = next((o for o in outputs if "Raw Ridge" in o and "Random Forest" in o), "")
+    direct_scores = metrics["direct_llm_prediction"]
+    direct_ok = all(
+        score is not None and re.search(rf"{re.escape(name)}\s+30\s+{re.escape(format(score['rmse'], '.4f'))}\b", direct_output)
+        for name, score in [
+            ("Claude", direct_scores["claude_direct"]), ("GPT", direct_scores["gpt_direct"]),
+            ("Random Forest", direct_scores["final_trained_pipeline"]),
+            ("Ridge (30 features)", direct_scores["ridge_linear_baseline"]),
         ]
-    ).decode("utf-8").strip()
-    record(
-        "Repo Hygiene",
-        "Adam's parallel branch scope untouched",
-        "PASS" if adam_diff == "" else "FAIL",
-        f"0 diffs vs {base_ref} on COMP_333_-_NYC_Taxi_Analysis.ipynb and results/improvement_table.md",
-    )
+    ) and re.search(r"Raw Ridge\s+30\s+\d+\.\d+", direct_output)
+    record("Notebook", "Five methods on the same 30 trips", "PASS" if direct_ok else "FAIL",
+           "Raw and selected Ridge, forest and both LLMs" if direct_ok else "Missing or stale outputs")
 
     return checks, metrics
 
@@ -340,7 +384,7 @@ def write_report(checks: list[dict], metrics: dict) -> None:
     lines = [
         "# Verification & Reproducibility Report",
         "",
-        f"Generated automatically by `scripts/verify_pipeline.py` — **{passed}/{total_run} automated checks PASSED** ({skipped} skipped).",
+        f"**{passed}/{total_run} checks passed** ({skipped} skipped). This audit checks saved notebook outputs. It does not check Colab permissions.",
         "",
         "## 1. Automated Audit Summary",
         "",
@@ -392,15 +436,19 @@ def write_report(checks: list[dict], metrics: dict) -> None:
         "## 5. Methodological Diagnostics & Limitations (Full Transparency)",
         "",
         "1. **Post-trip recorded-trip scope:** Per Phase 1 Section A, `trip_distance`, `duration_min`, and `RatecodeID` are recorded trip attributes (meter reconstruction); pre-trip deployment would require routing-API estimates for distance and duration.",
-        "2. **Hourly weather fingerprinting on random splits:** Because `weather_hourly.csv` has 720 unique hourly rows, continuous weather triples (`temperature_2m`, `relative_humidity_2m`, `wind_speed_10m`) act as soft timestamp identifiers on a random split — explaining why humidity ranks high in validation permutation importance (`0.0602`) and why chronological Thanksgiving-week RMSE rises by `+7.65%` (`$3.8918 → $4.1894`) on unseen hours.",
-        "3. **Target-space & model-comparison nuances:** On identical 400-tree LightGBM hyperparameters, raw-USD training (`$4.1173` test) outperformed `log1p` training (`$4.3826` test) because Jensen's inequality introduces downward retransformation bias (`residual_mean_usd = -$0.2921`). Additionally, `PULocationID`/`DOLocationID` were kept as integer columns (deep Random Forest trees can partition high-cardinality integers more finely than depth-capped GBDTs, while FLAML's 5-min budget on 2.62M rows constrained it to `log_max_bin=6` / `num_leaves=14`).",
-        "4. **Collinear scaled copies:** Retaining both raw and standardized copies (`duration_min` + `duration_min_std`, weather raw + `_std`) splits split-gain and permutation importance across duplicates and pushes `RatecodeID` / `rate_2` past `k=10` in the top-k sweep.",
-        "5. **30-trip benchmark small-N variance:** The unbiased `seed=2026` draw of 30 held-out trips happened to draw 0 Negotiated (`RatecodeID=5`, `0.68%` prevalence → `P(0 in 30) = 81.5%`) outliers, explaining why Random Forest achieves `$0.9950` RMSE on those 30 trips vs. `$3.8918` across all 728,475 test trips.",
+        "2. **Time split.** Weather measurements may identify hours in the random split. The trip mix and training size also changed in the temporal split, so this comparison cannot isolate a holiday effect.",
+        "3. **Target transformation.** The two 400-tree LightGBM models scored $4.1173 (raw dollars) and $4.3826 (log fares) on test trips. The separate [feature study](comparisons.md) used 300 trees.",
+        "4. **Correlated inputs.** Some raw and standardized features contain the same information. Their individual importance can be hard to interpret.",
+        "5. **Sample size.** None of the 30 trips had negotiated fares. This small sample represents only a subset of the full test set.",
         "",
-        "## 6. Pending LLM Verification Items (Tracked Separately)",
+        "## 6. LLM checks",
         "",
-        "- Dataset-Awareness 5-row masked test (Claude & GPT fresh chats) → run `prompts/dataset_awareness/prompt_dataset_awareness.md` and score via `python scripts/score_llm_results.py`.",
-        "- Two-LLM Cross-Critique (`prompts/cross_critique_protocol.md`) → save verbatim outputs to `prompts/3_modeling/critique_claude_on_gpt.md` and `critique_gpt_on_claude.md`.",
+        "The audit compares the 30-trip predictions and five masked trips with the saved scores above. "
+        "Five similar trips cannot establish whether either model memorized the dataset.",
+        "",
+        "The [Claude review](../prompts/3_modeling/critique_claude_on_gpt.md) and "
+        "[GPT review](../prompts/3_modeling/critique_gpt_on_claude.md) led to "
+        "[four validation runs](modeling_checks.md). They did not change the official test ranking.",
         "",
     ]
 

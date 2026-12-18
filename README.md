@@ -1,6 +1,6 @@
 # NYC Taxi Fare Prediction: an LLM-Assisted ML Pipeline
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dc905/COMP333-NYC-Taxi-Fare-ML/blob/full-project/notebooks/COMP_333_-_NYC_Taxi_Modeling.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/dc905/COMP333-NYC-Taxi-Fare-ML/blob/main/notebooks/COMP_333_-_NYC_Taxi_Modeling.ipynb)
 
 COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
 
@@ -25,12 +25,12 @@ COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
 | Evaluation metric | RMSE in USD (lower is better; MAE and R² reported alongside) |
 | LLM 1 | Claude (`Sonnet-5.5 / Opus-5.5`) |
 | LLM 2 | GPT (`GPT-6 chat / 6.2-sol`) |
-| Final Colab notebook | [Open in Google Colab (`COMP_333_-_NYC_Taxi_Modeling.ipynb`)](https://colab.research.google.com/github/dc905/COMP333-NYC-Taxi-Fare-ML/blob/full-project/notebooks/COMP_333_-_NYC_Taxi_Modeling.ipynb) |
-| Branch coordination | Raw-data baseline & step-by-step data-prep improvement table (`results/improvement_table.md`) are developed on parallel branch `Evaluation-Metrics-Baseline-AdamS` |
+| Final Colab notebook | [Open in Google Colab (`COMP_333_-_NYC_Taxi_Modeling.ipynb`)](https://colab.research.google.com/github/dc905/COMP333-NYC-Taxi-Fare-ML/blob/main/notebooks/COMP_333_-_NYC_Taxi_Modeling.ipynb) |
+| Data preparation | [Ridge improvement table](results/improvement_table.md) on the same 728,475 valid test trips at each stage |
 
 ## Key Verified Results (`results/metrics.json`)
 
-- **Data Integration & ETL:** `4,181,444` raw TLC trips → `4,181,420` November 2025 trips (4 verified many-to-one left joins, 0 row duplication) → `3,641,056` valid trips (`12.92%` impossible records removed) loaded to Parquet + SQLite star schema (`etl/run_etl.py`, 35.2s).
+- **Data Integration & ETL:** `4,181,444` raw TLC trips → `4,181,420` November 2025 trips (4 verified many-to-one left joins, 0 row duplication) → `3,641,056` valid trips (`12.92%` excluded by the validity rules) loaded to Parquet + SQLite star schema (`etl/run_etl.py`, 35.2s).
 - **Leakage-Free Splits:** Split **first** (`72% train_sub` = 2,621,551 / `8% val` = 291,030 / `20% test` = 728,475 valid trips) before fitting any imputer, scaler, or one-hot encoder. All 13 blocked column names (10 post-trip bill/payment columns plus `fare_amount`, `log_fare`, and lowercase `airport_fee`) are programmatically excluded (`assert_no_leakage`). Per Phase 1 Section A, `trip_distance`, `duration_min`, and `RatecodeID` are recorded trip attributes (post-trip meter-reconstruction scope).
 - **Feature Selection:** LightGBM split gain + 50k validation permutation importance + top-k sweep reduced **60 → 30 features** with `+0.009%` validation RMSE change. `passenger_count_missing` ranked #1 in validation permutation importance.
 - **Winning Model (selected strictly on Validation RMSE):** **Random Forest (60 trees, depth 22, `max_samples=0.50`)**
@@ -41,7 +41,9 @@ COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
   - `0` NaNs, `0` infs, `0` negative predictions; **77.6%** (`77.63%`) of test fares within ±$1, **87.1%** (`87.05%`) within ±$2, **95.1%** (`95.05%`) within ±$5.
   - Standard metered trips (`RatecodeID = 1`, 76.1% of test): **`$0.85` RMSE (`R² = 0.9951`)**. Negotiated fares (`RatecodeID = 5`, 0.68%) and unknown codes (`RatecodeID = 99`, 20.0%) drive 87.5% of squared error (`$26.35` and `$6.53` RMSE).
   - Temporal generalization (trained Nov 1–20, validated Nov 21–23, tested Nov 24–30 Thanksgiving week): **`$4.1894` RMSE (`+7.65%` vs. random split)**.
-- **30-Trip Frozen Direct LLM Benchmark:** Stratified 50-row training context (all 6 TLC rate codes + `VendorID`) + 30 frozen test trips (`seed=2026`); Final Trained Pipeline RMSE = **`$0.9950`** vs. Ridge Linear Baseline = **`$4.5227`** (auto-scores Claude & GPT CSVs via `scripts/score_llm_results.py`).
+- **Ridge preparation study.** Test RMSE fell from $17.3923 on raw training data to $8.8663 after cleaning and $6.7328 after transformation. With 30 selected features it was $6.8632, up $0.1304 from transformation and down $10.5291 from the raw baseline.
+- **Direct predictions.** On the [same 30 trips](results/comparisons.md), RMSE was $0.9950 for Random Forest, $4.4327 for Claude, $4.5227 for Ridge with 30 features and $5.7177 for GPT. Raw Ridge scored $17.3169 on these trips. The two LLMs each received 50 labeled examples.
+- **Dataset awareness.** Claude matched 3 of 15 hidden amounts on one trip. GPT matched none. Five trips cannot establish whether either model memorized the data.
 
 ## Data Sources
 
@@ -56,7 +58,7 @@ COMP 333 Final Project — Concordia University (Fall 2026), **Team 10**.
 
 | Layer | Systems & Tools Used | Purpose |
 | --- | --- | --- |
-| Data Science Platform | **Google Colab** & Jupyter Notebook | Reproducible cloud & local execution (`COMP_333_-_NYC_Taxi_Modeling.ipynb`) |
+| Data Science Platform | **Google Colab** & Jupyter Notebook | Cloud and local execution (`COMP_333_-_NYC_Taxi_Modeling.ipynb`) |
 | Storage Systems | **Parquet (`pyarrow`)**, **SQLite** star schema (`nyc_taxi_etl.db`), CSV | Columnar trip storage + 9-table relational analytical warehouse |
 | Preparation & ETL | **pandas**, **NumPy**, **scikit-learn** (`MinMaxScaler`, `StandardScaler`), `etl/run_etl.py` | Leakage-free integration, cleaning, scaling, one-hot & cyclical encoding |
 | Modeling & AutoML | **scikit-learn** (Random Forest, Ridge, HistGB), **LightGBM**, **XGBoost**, **FLAML** | 9-model benchmark selected strictly on validation RMSE |
@@ -75,8 +77,8 @@ data/                                    Lookup CSVs (download yellow_tripdata_2
 etl/
   run_etl.py                             Standalone ETL -> Parquet + SQLite analytical star schema
 notebooks/
-  COMP_333_-_NYC_Taxi_Analysis.ipynb     Phase 1 record (left untouched for Evaluation-Metrics-Baseline-AdamS)
-  COMP_333_-_NYC_Taxi_Modeling.ipynb     Final Colab-ready leakage-free modeling & verification notebook
+  COMP_333_-_NYC_Taxi_Analysis.ipynb     Phase 1 record
+  COMP_333_-_NYC_Taxi_Modeling.ipynb     Final Colab notebook with saved outputs
   taxi_pipeline.py                       Shared leakage-free integration, split, cleaning & preprocessing module
 scripts/
   run_modeling_and_verification.py       Runs feature selection, 9 models, verification & frozen LLM exports
@@ -100,13 +102,17 @@ results/
   etl_summary.json                       ETL row counts, SQLite schema counts, and EDA aggregates
   verification_report.md                 Automated reproducibility, leakage, segment & sanity audit report
   comparisons.md                         Two-LLM comparison, 9-model leaderboard & direct-LLM tables
-  improvement_table.md                   Reserved for Adam Sleiman's Evaluation-Metrics-Baseline-AdamS branch
+  improvement_table.md                   Ridge test RMSE and changes from the raw baseline
   figures/                               7 PNG figures used in notebook, dashboard, and slides.pdf
   direct_llm_prediction/                 Frozen 50-row train context, 30-row test features & ground truth
   dataset_awareness/                     Frozen 5 masked test rows & ground truth
 ```
 
-## How to Run End-to-End
+## Run the final notebook
+
+Use the **Open in Colab** link above and run all cells in order. The notebook downloads the November data, fits the four Ridge stages and evaluates the final forest. It labels the stored feature sweep, nine-model benchmark and chronological split separately. The saved outputs come from a local Jupyter run. The earlier `COMP_333___NYC_Taxi_Modeling.ipynb` preserves the original Ridge experiment.
+
+## Reproduce the project locally
 
 1. **Install dependencies** (Python 3.12+):
    ```bash
@@ -130,12 +136,13 @@ results/
    ```bash
    streamlit run app/app.py
    ```
-6. **Run full automated verification audit (17 checks + `results/verification_report.md`):**
+6. **Score the saved responses, then check the notebook and results (`results/verification_report.md`):**
    ```bash
+   python scripts/score_llm_results.py
    python scripts/verify_pipeline.py
    ```
-7. **Score verbatim Claude & GPT CSV outputs, auto-sync slides, and re-verify (one command):**
+7. **To include the slide export, score the saved CSVs, update slides and verify results (Windows with PowerPoint and pywin32):**
    ```bash
    python scripts/finalize_after_team_push.py
    ```
-8. **Or run directly in Google Colab:** Click the **Open in Colab** badge at the top of this README and run all cells top to bottom (streams the TLC Parquet directly with low-RAM settings and GPU auto-detection).
+Running `scripts/build_notebook.py` regenerates the notebook without outputs. Run all cells again before submitting.

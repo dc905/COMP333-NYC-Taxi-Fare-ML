@@ -1,16 +1,4 @@
-"""Build the Colab-ready, top-to-bottom runnable Phase 2 modeling notebook:
-`notebooks/COMP_333_-_NYC_Taxi_Modeling.ipynb`.
-
-Follows the official COMP 333 Final Project Requirements (Colab project section):
-  - Contains ONLY the final leakage-free pipeline the team agreed on
-  - Runs from top to bottom without errors (locally and on Google Colab)
-  - Trains and verifies the actual winning Random Forest model live alongside
-    Mean, Ridge, a controlled LightGBM Raw-USD vs. Log1p ablation, and XGBoost Hist
-  - Evaluates the live trained pipeline, linear baseline, and direct LLM
-    predictions on the exact same 30 frozen held-out test trips
-  - Prints zero local machine paths and coordinates cleanly with Adam Sleiman's
-    parallel branch (`Evaluation-Metrics-Baseline-AdamS`).
-"""
+"""Build the final notebook. Run all cells after rebuilding to save fresh results."""
 
 from __future__ import annotations
 
@@ -42,7 +30,7 @@ Yassin Khanji (`40280971`), Adam Sleiman (`40303726`), Diego Chidiac (`40315295`
 - **Task:** Regression — predict NYC yellow taxi metered fares (`fare_amount`, USD) from recorded November 2025 trip attributes (post-trip meter-reconstruction scope per Phase 1 Section A).
 - **Primary Evaluation Metric:** RMSE in USD (lower is better; MAE and $R^2$ reported alongside).
 - **LLMs Compared:** Claude (`Sonnet-5.5 / Opus-5.5`) and GPT (`GPT-6 chat / 6.2-sol`).
-- **Branch Coordination Note:** The raw-data baseline and step-by-step Cleaning/Transformation improvement table (`results/improvement_table.md`) are developed on Adam Sleiman's parallel branch (`Evaluation-Metrics-Baseline-AdamS`) and merge into Section 2 below. This notebook executes the complete leakage-free pipeline: Integration → Leakage-Free Split & Preparation → Feature Selection → Modeling (including our winning Random Forest live) → Verification → Direct LLM Comparison.
+We compare each preparation stage with the same raw Ridge model. We then train the final Random Forest and compare its predictions with both LLMs on 30 held-out trips.
 """
     )
 
@@ -53,18 +41,16 @@ Yassin Khanji (`40280971`), Adam Sleiman (`40303726`), Diego Chidiac (`40315295`
 import gc
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
 import warnings
 from pathlib import Path
 
-warnings.filterwarnings("ignore")
 
+warnings.filterwarnings("ignore", category=FutureWarning)
 print("Importing libraries...", flush=True)
 import lightgbm as lgb
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import requests
@@ -72,36 +58,17 @@ import xgboost as xgb
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import Ridge
 
-# Detect GPU (optional T4 acceleration on Colab)
-HAS_GPU = shutil.which("nvidia-smi") is not None and subprocess.run(
-    ["nvidia-smi"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-).returncode == 0
-
 # Auto-detect repository root (works locally and in Google Colab)
 IN_COLAB = "google.colab" in sys.modules
 if IN_COLAB:
-    REPO_ROOT = Path("/content/COMP333-NYC-Taxi-Fare-ML")
-    if REPO_ROOT.exists() and not (REPO_ROOT / "notebooks" / "taxi_pipeline.py").exists():
-        shutil.rmtree(REPO_ROOT)
-    if not REPO_ROOT.exists():
-        env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
-        # Clone default branch `main`; fall back to `full-project` if PR #2 is not merged yet
-        for branch in ("main", "full-project"):
-            subprocess.run(
-                [
-                    "git", "clone", "--depth", "1", "--single-branch",
-                    "-b", branch,
-                    "https://github.com/dc905/COMP333-NYC-Taxi-Fare-ML.git",
-                    str(REPO_ROOT),
-                ],
-                check=True,
-                timeout=120,
-                env=env,
-            )
-            if (REPO_ROOT / "notebooks" / "taxi_pipeline.py").exists():
-                print(f"Cloned repository (branch: {branch}).", flush=True)
-                break
-            shutil.rmtree(REPO_ROOT)
+    # Use an isolated checkout so a previous Colab session cannot supply stale CSVs.
+    import tempfile
+    REPO_ROOT = Path(tempfile.mkdtemp(prefix="taxi-")) / "COMP333-NYC-Taxi-Fare-ML"
+    subprocess.run(
+        ["git", "clone", "--quiet", "--depth", "1", "--branch", "main",
+         "https://github.com/dc905/COMP333-NYC-Taxi-Fare-ML.git", str(REPO_ROOT)],
+        check=True, timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+    )
 else:
     cwd = Path.cwd()
     REPO_ROOT = cwd.parent if cwd.name == "notebooks" else cwd
@@ -144,7 +111,7 @@ from taxi_pipeline import (
 )
 
 sz_bytes = TRIP_PARQUET.stat().st_size
-print(f"Environment ready | IN_COLAB={IN_COLAB} | HAS_GPU={HAS_GPU} | repo={REPO_ROOT.name}", flush=True)
+print(f"Runtime: {'Google Colab' if IN_COLAB else 'Local Jupyter'}", flush=True)
 print(f"Trip parquet size: {sz_bytes / 1e6:.2f} MB ({sz_bytes / (1024*1024):.2f} MiB)", flush=True)
 """
     )
@@ -175,9 +142,9 @@ integrated_df[["trip_id", "tpep_pickup_datetime", "trip_distance", "fare_amount"
     # Section 2: Leakage-Free Data Preparation
     md(
         """
-## 2. Stage 2 — Leakage-Free Splitting, Cleaning & Transformation
+## 2a. Split and clean the trips
 
-**Human Judgment Fix over Phase 1:** In our Phase 1 prototype (`COMP_333_-_NYC_Taxi_Analysis.ipynb`), `MinMaxScaler` and `StandardScaler` were fitted on the entire dataset before splitting, and `service_zone == "EWR"` (Newark Airport) was accidentally omitted from `is_airport_trip`.
+**What we changed.** In our Phase 1 prototype (`COMP_333_-_NYC_Taxi_Analysis.ipynb`), `MinMaxScaler` and `StandardScaler` were fitted on the entire dataset before splitting, and `service_zone == "EWR"` (Newark Airport) was accidentally omitted from `is_airport_trip`.
 
 Here we fix both:
 1. **Split FIRST** into `72% train_sub / 8% val / 20% test` (`seed_test=42`, `seed_val=43`) and assert pairwise disjoint `trip_id` sets.
@@ -185,7 +152,8 @@ Here we fix both:
 3. Fit `TaxiPreprocessor` (imputation stats, `MinMaxScaler`, `StandardScaler`, one-hot categories) **strictly on `train_sub`**.
 4. Block all 13 post-trip bill/payment & target-derived column names via `assert_no_leakage()`.
 
-> **Parallel Branch Hook (`Evaluation-Metrics-Baseline-AdamS`):** The raw-data baseline and cumulative Cleaning/Transformation improvement table (`results/improvement_table.md`) are maintained on Adam Sleiman's branch and will merge directly into this section.
+### Raw baseline and cleaning
+We keep the same valid test trips for all four Ridge fits (alpha = 10). The raw training set includes invalid trips. Ridge needs numeric inputs, so we replace missing raw values with zero. After cleaning, we use training medians. The positive-fare rule limits our evaluation to completed trips with positive fares.
 """
     )
     code(
@@ -194,27 +162,55 @@ tr_raw, va_raw, te_raw = split_trips(integrated_df, test_size=0.20, val_frac_of_
 del integrated_df
 gc.collect()
 
-# Clean each split and free raw frames immediately to minimize peak RAM on Colab
-tr_clean, tr_stats = filter_valid_trips(tr_raw)
-del tr_raw
-va_clean, va_stats = filter_valid_trips(va_raw)
-del va_raw
+# Freeze the test rows before fitting any model.
 te_clean, te_stats = filter_valid_trips(te_raw)
 del te_raw
-gc.collect()
+te_trip_ids = te_clean["trip_id"].to_numpy(dtype=np.int64)
+test_fares = te_clean["fare_amount"].to_numpy(dtype=np.float64)
+raw_cols = ["trip_distance", "PULocationID", "DOLocationID", "RatecodeID", "VendorID",
+            "passenger_count", "temperature_2m", "relative_humidity_2m", "is_holiday"]
+assert_no_leakage(raw_cols)
+prep_scores = {}
 
+def score_stage(stage, x_train, y_train, x_test, model=None):
+    if model is None:
+        model = Ridge(alpha=10.0)
+    predictions = model.fit(x_train, y_train).predict(x_test)
+    assert len(predictions) == len(te_trip_ids) and np.isfinite(predictions).all()
+    rmse = compute_regression_metrics(test_fares, predictions)["rmse"]
+    prep_scores[stage] = rmse
+    print(f"{stage} test RMSE = ${rmse:.4f} on {len(predictions):,} trips")
+    return predictions
+
+raw_te = score_stage("Baseline", tr_raw[raw_cols].fillna(0), tr_raw["fare_amount"],
+                     te_clean[raw_cols].fillna(0))
+tr_clean, tr_stats = filter_valid_trips(tr_raw)
+del tr_raw
+medians = tr_clean[raw_cols].median()
+clean_te = score_stage("Cleaning", tr_clean[raw_cols].fillna(medians),
+                       tr_clean["fare_amount"], te_clean[raw_cols].fillna(medians))
+del clean_te
+va_clean, va_stats = filter_valid_trips(va_raw)
+del va_raw
+gc.collect()
+"""
+    )
+    md("## 2b. Transformation")
+    code(
+        """
 prep = TaxiPreprocessor().fit(tr_clean)
 train_temp_mean = float(tr_clean["temperature_2m"].mean())
 
 X_tr = prep.transform(tr_clean)
-y_tr = tr_clean["fare_amount"].to_numpy(dtype=np.float32)
+train_fares = tr_clean["fare_amount"].to_numpy(dtype=np.float64)
+y_tr = train_fares.astype(np.float32)
 del tr_clean
 
 X_va = prep.transform(va_clean)
 y_va = va_clean["fare_amount"].to_numpy(dtype=np.float32)
 del va_clean
 
-te_trip_ids = te_clean["trip_id"].to_numpy(dtype=np.int64)
+assert np.array_equal(te_trip_ids, te_clean["trip_id"])
 te_ratecode = te_clean["RatecodeID"].fillna(99).astype(np.int16).to_numpy()
 X_te = prep.transform(te_clean)
 y_te = te_clean["fare_amount"].to_numpy(dtype=np.float32)
@@ -225,6 +221,8 @@ y_tr_log = np.log1p(y_tr)
 y_va_log = np.log1p(y_va)
 
 assert_no_leakage(list(X_tr.columns))
+transform_te = score_stage("Transformation", X_tr, train_fares, X_te)
+del transform_te
 print(f"Valid rows -> train_sub: {len(X_tr):,} | val: {len(X_va):,} | test: {len(X_te):,}", flush=True)
 print(f"Engineered leakage-free features: {X_tr.shape[1]}", flush=True)
 print(f"Leakage check passed (0 of {len(LEAKAGE_COLUMNS)} blocked column names present in X).", flush=True)
@@ -237,7 +235,7 @@ print(f"Scaler fit audit -> train_sub temp mean = {train_temp_mean:.6f} vs fitte
         """
 ## 2c. Stage 2c — Feature Selection (Validation-Driven)
 
-We rank all 60 leakage-free features by LightGBM split gain and cross-check with validation permutation importance (validating Claude's Stage 2c recommendation). We retain the smallest `top-k` feature subset whose validation RMSE remains within `+0.20%` of using all 60 features.
+The team ranked all 60 features by LightGBM split gain and checked validation permutation importance (validating Claude's Stage 2c recommendation). We load that recorded sweep and retain the smallest `top-k` feature subset whose validation RMSE remains within `+0.20%` of using all 60 features.
 """
     )
     code(
@@ -268,6 +266,16 @@ X_tr_sel = X_tr[selected_features].copy()
 X_va_sel = X_va[selected_features].copy()
 X_te_sel = X_te[selected_features].copy()
 del X_tr, X_va, X_te
+ridge = Ridge(alpha=10.0, random_state=42)
+ridge_start = time.perf_counter()
+ridge_te = score_stage("Feature selection", X_tr_sel, train_fares, X_te_sel, model=ridge)
+ridge_seconds = round(time.perf_counter() - ridge_start, 1)
+table = pd.DataFrame({"Test RMSE (USD)": prep_scores})
+scores = table["Test RMSE (USD)"]
+table["Change from previous (USD)"] = scores.diff().map(lambda x: "—" if pd.isna(x) else f"{x:+.4f}")
+table["Change from baseline (USD)"] = scores - scores.iloc[0]
+display(table.round(4))
+print("Negative changes mean lower RMSE. The last step trades a small increase in Ridge error for fewer features.")
 gc.collect()
 print(f"Freed unused columns; active matrices: train={X_tr_sel.shape}, val={X_va_sel.shape}, test={X_te_sel.shape}", flush=True)
 """
@@ -276,9 +284,9 @@ print(f"Freed unused columns; active matrices: train={X_tr_sel.shape}, val={X_va
     # Section 3: Modeling (trains the ACTUAL winning Random Forest live + controlled LGBM ablation)
     md(
         """
-## 3. Stage 3 — Modeling & Validation-Based Model Selection
+## 3. Modeling and model selection
 
-Every candidate model is evaluated on the exact same `train_sub / val / test` split and selected **strictly by Validation RMSE (USD)** (test set untouched during selection). Below we train six core models live — Mean floor, Ridge linear baseline, a **controlled** LightGBM Raw-USD vs. Log1p ablation (identical 400-tree hyperparameters), XGBoost Hist, and our **winning RAM-bounded Random Forest (`60 trees, depth 22, max_samples=0.50`)** — and display the complete 9-model benchmark (including HistGradientBoosting and 5-minute FLAML AutoML) recorded in `results/metrics.json`.
+We used validation RMSE to select the model. This notebook runs six models on the same training, validation and test splits — Mean floor, Ridge with 30 features, a **controlled** LightGBM Raw-USD vs. Log1p ablation (identical 400-tree hyperparameters), XGBoost Hist, and our **winning RAM-bounded Random Forest (`60 trees, depth 22, max_samples=0.50`)** — and displays the complete 9-model benchmark (including HistGradientBoosting and 5-minute FLAML AutoML) recorded in `results/metrics.json`.
 """
     )
     code(
@@ -296,15 +304,12 @@ m_mean_te = compute_regression_metrics(y_te, np.full(len(y_te), mean_fare))
 live_rows.append({"Model": "Mean Predictor (Floor)", "Val RMSE ($)": m_mean_va["rmse"], "Test RMSE ($)": m_mean_te["rmse"], "Test MAE ($)": m_mean_te["mae"], "Test R²": m_mean_te["r2"], "Fit (s)": round(time.perf_counter() - t0, 1)})
 print(f"[1/6] Mean Predictor done: Val=${m_mean_va['rmse']:.3f} | Test=${m_mean_te['rmse']:.3f}", flush=True)
 
-# 2. Ridge linear baseline
-t0 = time.perf_counter()
-ridge = Ridge(alpha=10.0, random_state=42).fit(X_tr_sel, y_tr)
+# 2. Ridge with 30 features
 ridge_va = ridge.predict(X_va_sel)
-ridge_te = ridge.predict(X_te_sel)
 m_r_va = compute_regression_metrics(y_va, ridge_va)
 m_r_te = compute_regression_metrics(y_te, ridge_te)
-fit_s = round(time.perf_counter() - t0, 1)
-live_rows.append({"Model": "Ridge Regression (Linear)", "Val RMSE ($)": m_r_va["rmse"], "Test RMSE ($)": m_r_te["rmse"], "Test MAE ($)": m_r_te["mae"], "Test R²": m_r_te["r2"], "Fit (s)": fit_s})
+fit_s = ridge_seconds
+live_rows.append({"Model": "Ridge (30 features)", "Val RMSE ($)": m_r_va["rmse"], "Test RMSE ($)": m_r_te["rmse"], "Test MAE ($)": m_r_te["mae"], "Test R²": m_r_te["r2"], "Fit (s)": fit_s})
 print(f"[2/6] Ridge done ({fit_s}s): Val=${m_r_va['rmse']:.3f} | Test=${m_r_te['rmse']:.3f}", flush=True)
 
 # 3. Controlled Target Ablation A: LightGBM Fixed (Raw USD target, 400 trees)
@@ -327,13 +332,12 @@ fit_s = round(time.perf_counter() - t0, 1)
 live_rows.append({"Model": "LightGBM (Fixed, Log1p)", "Val RMSE ($)": m_ll_va["rmse"], "Test RMSE ($)": m_ll_te["rmse"], "Test MAE ($)": m_ll_te["mae"], "Test R²": m_ll_te["r2"], "Fit (s)": fit_s})
 print(f"[4/6] LightGBM Fixed Log1p done ({fit_s}s): Val=${m_ll_va['rmse']:.3f} | Test=${m_ll_te['rmse']:.3f}", flush=True)
 
-# 5. XGBoost Hist (Early Stopping, Log1p target; auto-uses T4 GPU in Colab if available)
+# 5. XGBoost Hist (Early Stopping, Log1p target; same CPU settings as the original benchmark)
 t0 = time.perf_counter()
 xgb_m = xgb.XGBRegressor(
-    n_estimators=400, learning_rate=0.06, max_depth=7, min_child_weight=30,
+    n_estimators=1200, learning_rate=0.05, max_depth=8, min_child_weight=30,
     subsample=0.8, colsample_bytree=0.8, tree_method="hist",
-    device="cuda" if HAS_GPU else "cpu",
-    early_stopping_rounds=25, eval_metric="rmse", random_state=42, n_jobs=-1,
+    early_stopping_rounds=40, eval_metric="rmse", random_state=42, n_jobs=-1,
 )
 xgb_m.fit(X_tr_sel, y_tr_log, eval_set=[(X_va_sel, y_va_log)], verbose=False)
 m_x_va = compute_regression_metrics(y_va, inv_log(xgb_m.predict(X_va_sel)))
@@ -363,7 +367,7 @@ print("\\n=== Live Executed Models ===")
 display(pd.DataFrame(live_rows).sort_values("Val RMSE ($)"))
 
 if full_metrics:
-    print("\\n=== Full 9-Model Benchmark (incl. Tuned LGBM, HistGB & FLAML AutoML, results/metrics.json) ===")
+    print("\\n=== Full 9-Model Benchmark (saved results/metrics.json) ===")
     full_tbl = pd.DataFrame([
         {
             "Model": m["name"],
@@ -383,13 +387,13 @@ if full_metrics:
     # Section 4: Testing & Verification (directly on live-trained winning Random Forest!)
     md(
         """
-## 4. Stage 4 — Testing & Verification Suite (Winning Random Forest)
+## 4. Testing the selected Random Forest
 
 Beyond overall Test RMSE, we verify our live-trained winning Random Forest on:
 1. **Overfitting gap** (Train vs. Val vs. Test RMSE)
 2. **Sanity checks** (0 NaNs, 0 infs, 0 negative fare predictions, share within ±$1 / ±$2 / ±$5)
 3. **Segment-level error diagnostics** by `RatecodeID` (note: JFK flat-fare `R²` is degenerate because nearly all fares are exact `$70.00`, so `MAE` is the meaningful metric there)
-4. **Temporal generalization** (chronological split: train Nov 1–20, val Nov 21–23, test Nov 24–30 Thanksgiving week)
+4. **Saved temporal comparison from the original benchmark** (chronological split: train Nov 1–20, val Nov 21–23, test Nov 24–30 Thanksgiving week)
 """
     )
     code(
@@ -414,7 +418,7 @@ display(pd.DataFrame(seg_rows).sort_values("Trips", ascending=False))
 
 if full_metrics:
     tg = full_metrics["verification"]["temporal_generalization"]
-    print(f"\\nTemporal Generalization ({tg['test_period']}):")
+    print(f"\\nSaved temporal test from metrics.json ({tg['test_period']}):")
     print(f"  Temporal Test RMSE = ${tg['temporal_test']['rmse']:.4f} vs Random Test RMSE = ${tg['random_split_test_rmse']:.4f} ({tg['delta_pct']:+.2f}%)")
 """
     )
@@ -422,51 +426,79 @@ if full_metrics:
     # Section 5: Direct LLM Prediction & Dataset Awareness (scored directly from LIVE predictions!)
     md(
         """
-## 5. Trained Pipeline vs. Direct LLM Prediction & Dataset-Awareness Check
+## 5. Direct prediction on the same 30 trips
 
-Evaluates our **live-trained winning Random Forest** and **live Ridge linear baseline** against direct predictions from **Claude** and **GPT** on the exact same frozen 30 held-out test trips (`results/direct_llm_prediction/`), and reports the 5-row masked Dataset-Awareness Check (`results/dataset_awareness/`).
+Each LLM received 50 labeled examples. The trained models had millions of training trips. We use the 30 fixed test IDs for every method. The raw Ridge baseline uses nine original columns. The second Ridge model uses the same 30 selected features as the forest.
 """
     )
     code(
         """
 direct_dir = RESULTS_DIR / "direct_llm_prediction"
-truth_30 = pd.read_csv(direct_dir / "test_trips_30_ground_truth.csv")
+truth = pd.read_csv(direct_dir / "test_trips_30_ground_truth.csv").set_index("trip_id")
+ids = truth.index
+assert len(ids) == 30 and ids.is_unique
+features_30 = pd.read_csv(direct_dir / "test_trips_30_features.csv")
+assert len(features_30) == 30 and set(features_30["trip_id"]) == set(ids)
+assert "fare_amount" not in features_30.columns
+live = pd.DataFrame({
+    "Actual": test_fares, "Raw Ridge": raw_te, "Ridge (30 features)": ridge_te,
+    "Random Forest": p_te_best,
+}, index=te_trip_ids).loc[ids]
+np.testing.assert_allclose(live.pop("Actual"), truth["actual_fare_amount"], atol=0.005)
+for label in ["Claude", "GPT"]:
+    pred = pd.read_csv(direct_dir / f"{label.lower()}_predictions_30.csv").set_index("trip_id")
+    assert pred.index.is_unique and set(pred.index) == set(ids), f"{label} test IDs differ"
+    live[label] = pred.loc[ids, "predicted_fare_usd"]
 
-# Map live test predictions by exact trip_id for 100% live evaluation on the 30 frozen trips
-live_pred_df = pd.DataFrame({
-    "trip_id": te_trip_ids,
-    "live_rf_pred": p_te_best,
-    "live_ridge_pred": ridge_te,
-})
-eval_30 = truth_30.merge(live_pred_df, on="trip_id", how="inner")
-assert len(eval_30) == 30, "All 30 frozen test trip_ids must match the held-out test split."
+assert np.isfinite(live.to_numpy()).all()
+comparison = pd.DataFrame([
+    {"Method": name, **compute_regression_metrics(truth["actual_fare_amount"], live[name])}
+    for name in live
+])
+display(comparison[["Method", "n_rows", "rmse", "mae", "r2"]])
+worst = (live["Claude"] - truth["actual_fare_amount"]).abs().idxmax()
+print("Largest absolute error for Claude, in dollars:")
+display(pd.concat([truth["actual_fare_amount"], live], axis=1).loc[[worst]].round(2))
+"""
+    )
+    md(
+        """
+For the trip above, both LLMs underestimated the fare by more than USD 17. The forest missed by less than USD 4. Large errors on individual trips matter more with only 30 observations. The forest can learn interactions between rate, distance and duration from many more examples. The test subset contains no negotiated fares, so it does not represent every source of error in the full test set.
 
-comp_rows = [
-    {"Method": "Final Trained Pipeline (Live Random Forest)", **compute_regression_metrics(eval_30["actual_fare_amount"], eval_30["live_rf_pred"])},
-    {"Method": "Ridge Linear Baseline (Live)", **compute_regression_metrics(eval_30["actual_fare_amount"], eval_30["live_ridge_pred"])},
-]
+## 6. Dataset awareness
 
-for label, fname in [("Claude Direct Prediction", "claude_predictions_30.csv"), ("GPT Direct Prediction", "gpt_predictions_30.csv")]:
-    fp = direct_dir / fname
-    if fp.exists():
-        pred_df = pd.read_csv(fp)
-        merged = eval_30.merge(pred_df, on="trip_id")
-        comp_rows.append({"Method": label, **compute_regression_metrics(merged["actual_fare_amount"], merged["predicted_fare_usd"])})
-    else:
-        comp_rows.append({"Method": f"{label} (pending paste -> {fname})", "rmse": None, "mae": None, "r2": None, "n_rows": 30, "neg_predictions": None})
-
-display(pd.DataFrame(comp_rows))
-
-print("\\nSample of the 30 held-out test trips (first 5 rows, live Random Forest predictions):")
-display(eval_30[["trip_id", "VendorID", "trip_distance", "duration_min", "RatecodeID", "PU_Borough", "DO_Borough", "actual_fare_amount", "live_rf_pred"]].round(2).head(5))
+We asked Claude and GPT to estimate 15 hidden amounts on five trips. A match allows one cent of error. All five trips had standard rates, and this small sample cannot establish memorization.
+"""
+    )
+    code(
+        """
+aware = RESULTS_DIR / "dataset_awareness"
+columns = ["fare_amount", "tip_amount", "total_amount"]
+actual = pd.read_csv(aware / "masked_rows_5_ground_truth.csv").set_index("trip_id")[columns]
+assert len(actual) == 5 and actual.index.is_unique
+rows = []
+for label in ["Claude", "GPT"]:
+    guesses = pd.read_csv(aware / f"{label.lower()}_guesses_5.csv").set_index("trip_id")
+    assert guesses.index.is_unique and set(guesses.index) == set(actual.index)
+    errors = (guesses.loc[actual.index, columns] - actual).abs()
+    assert np.isfinite(errors.to_numpy()).all()
+    rows.append({"Model": label, "Matches out of 15": int((errors.round(8) <= 0.01).to_numpy().sum()),
+                 "Fare RMSE": np.sqrt((errors.fare_amount**2).mean()),
+                 "Fare MAE": errors.fare_amount.mean(), "Tip MAE": errors.tip_amount.mean(),
+                 "Total MAE": errors.total_amount.mean()})
+display(pd.DataFrame(rows).round(2))
 """
     )
 
     nb["cells"] = cells
     nb["metadata"] = {
         "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"},
-        "language_info": {"name": "python", "version": "3.13"},
+        "language_info": {"name": "python"},
     }
+    for i, cell in enumerate(cells):
+        cell.id = f"taxi-{i:02d}"
+        if cell.cell_type == "code":
+            compile(cell.source, cell.id, "exec")
     nbf.write(nb, NB_PATH)
     print(f"[NOTEBOOK] Wrote {NB_PATH.name} ({len(cells)} cells)")
 
