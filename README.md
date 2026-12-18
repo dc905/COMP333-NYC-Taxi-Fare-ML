@@ -110,7 +110,7 @@ results/
 
 ## Run the final notebook
 
-Use the **Open in Colab** link above and run all cells in order. The notebook downloads the November data, fits the four Ridge stages and evaluates the final forest. It labels the stored feature sweep, nine-model benchmark and chronological split separately. The saved outputs come from a local Jupyter run. The earlier `COMP_333___NYC_Taxi_Modeling.ipynb` preserves the original Ridge experiment.
+Use the **Open in Colab** link above and run all cells in order. The notebook downloads the November data, fits the four Ridge stages and evaluates the final forest. It labels the stored feature sweep, nine-model benchmark and chronological split separately. The saved outputs come from a local Jupyter run.
 
 ## Reproduce the project locally
 
